@@ -4957,7 +4957,7 @@ function encodeState(){
    on purpose in the export panel; that choice is what autosave
    keeps. The panel wording follows the real state: "ready" only
    when a valid address is present. */
-var DEFAULT_VIEWER_URL="https://muse.ai/s/kromatikz-invitaciones-elegantes-xwxe6xpxsxlrxpmxza/ymqXmFhKnNR80VDYp8Q7pfE59T1xC0vrmJuJxAMEGVQ";
+var DEFAULT_VIEWER_URL="https://alllmusicalll-eng.github.io/kromatikz-invitaciones/";
 var viewerUrl=DEFAULT_VIEWER_URL;
 function viewerValid(){
   try{
@@ -6040,8 +6040,11 @@ function restoreAutosave(){
     var savedViewer=payload.viewerUrl.slice(0,500);
     try{
       var savedHost=new URL(savedViewer);
-      if(/(^|\.)muse\.ai$/i.test(savedHost.hostname)
-         &&savedViewer.toLowerCase().indexOf("kromatikz")===-1)
+      /* Any saved viewer on the old platform host (with or without
+         "kromatikz" in it) moves to the new GitHub Pages viewer, so
+         guest links never return to the old platform notice; a
+         custom-domain viewer the host typed is kept as is. */
+      if(/(^|\.)muse\.ai$/i.test(savedHost.hostname))
         savedViewer=DEFAULT_VIEWER_URL;
     }catch(e){}
     viewerUrl=(savedViewer===""&&!payload.viewerChoiceSaved)
