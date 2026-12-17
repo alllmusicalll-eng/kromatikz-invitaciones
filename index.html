@@ -1714,11 +1714,11 @@ var FONTSETS={
   christmas:F("Mountains of Christmas","Navideña clásica","Classic Christmas","'Mountains of Christmas',cursive","'Cormorant Garamond',Georgia,serif","'Jost',system-ui,sans-serif",47,700)
 };
 /* Extra typography the host can pick instead of the template's
-   predefined letter. Each theme mixes a few handwritten/calligraphic
-   options with clearly different non-handwritten ones (editorial and
-   Roman serifs, deco, geometric and rounded sans, vintage, typewriter,
-   slab and display faces), so no theme is eight near-identical scripts
-   or eight near-identical sans. */
+   predefined letter. Each theme mixes four handwritten/calligraphic
+   options with four clearly different non-handwritten ones (editorial
+   and Roman serifs, deco, geometric and rounded sans, vintage,
+   typewriter, slab and display faces), so no theme is eight
+   near-identical scripts or eight near-identical sans. */
 var FONT_CHOICES={};
 Object.keys(FONTSETS).forEach(function(k){ FONT_CHOICES[k]=FONTSETS[k]; });
 FONT_CHOICES.allura=F("Allura","Caligrafía romántica","Romantic calligraphy","'Allura',cursive","'Cormorant Garamond',Georgia,serif","'Jost',system-ui,sans-serif",56,400);
@@ -1769,21 +1769,26 @@ FONT_CHOICES.specialelite=F("Special Elite","Máquina de escribir","Typewriter",
 FONT_CHOICES.permanent=F("Permanent Marker","Marcador grueso","Bold marker","'Permanent Marker',cursive","'Quicksand',system-ui,sans-serif","'Quicksand',system-ui,sans-serif",40,400);
 FONT_CHOICES.berkshire=F("Berkshire Swash","Script retro gruesa","Bold retro script","'Berkshire Swash',cursive","'Cormorant Garamond',Georgia,serif","'Jost',system-ui,sans-serif",44,400);
 FONT_CHOICES.unbounded=F("Unbounded","Futurista ancha","Wide futuristic","'Unbounded',system-ui,sans-serif","'Unbounded',system-ui,sans-serif","'Montserrat',system-ui,sans-serif",32,600);
+/* Every theme: exactly 4 handwritten/calligraphic options, each one
+   clearly different from the others, plus 4 non-handwritten ones
+   (serif, deco, modern sans, vintage/display as the theme suits) —
+   on top of the template's predefined letter, even when that
+   predefined letter is itself handwritten. */
 var THEME_FONTS={
-  wedding:["allura","cormorant","poiret","sacramento","bodoni","josefin","imfell","satisfy"],
-  quince:["parisienne","yeseva","limelight","tangerine","montserrat","abril","satisfy","italiana"],
-  baptism:["allura","ebgaramond","marcellus","satisfy","fraunces","josefin","sacramento","comfortaa"],
-  babyshower:["satisfy","comfortaa","shadows","dmserif","gaegu","boogaloo","fraunces","josefin"],
-  genderreveal:["sacramento","montserrat","amatic","fraunces","shadows","boogaloo","comfortaa","italiana"],
-  birthday:["pacifico","abril","alfaslab","satisfy","yeseva","bebas","lobster","montserrat"],
-  kidsparty:["gochi","chewy","kalam","luckiest","permanent","boogaloo","righteous","comfortaa"],
-  communion:["parisienne","cormorant","cinzeldec","sacramento","librebaskerville","poiret","satisfy","fraunces"],
-  graduation:["pinyon","cinzeldec","bebas","playfair","satisfy","alfaslab","specialelite","sacramento"],
-  anniversary:["alexbrush","bodoni","poiret","tangerine","italiana","limelight","satisfy","imfell"],
-  bridalshower:["parisienne","abril","sacramento","josefin","satisfy","fraunces","comfortaa","limelight"],
-  party:["pacifico","bebas","lobster","alfaslab","righteous","permanent","unbounded","abril"],
-  christmas:["berkshire","cinzeldec","satisfy","imfell","allura","playfair","specialelite","poiret"],
-  free:["sacramento","montserrat","dmserif","permanent","fraunces","bebas","satisfy","specialelite"]
+  wedding:["allura","cormorant","poiret","sacramento","bodoni","josefin","bilbo","satisfy"],
+  quince:["parisienne","yeseva","limelight","tangerine","montserrat","abril","satisfy","alexbrush"],
+  baptism:["allura","ebgaramond","marcellus","satisfy","fraunces","italianno","sacramento","comfortaa"],
+  babyshower:["satisfy","comfortaa","shadows","dmserif","gaegu","boogaloo","fraunces","patrick"],
+  genderreveal:["sacramento","montserrat","amatic","fraunces","shadows","boogaloo","comfortaa","satisfy"],
+  birthday:["pacifico","abril","alfaslab","satisfy","berkshire","bebas","lobster","montserrat"],
+  kidsparty:["gochi","chewy","kalam","luckiest","permanent","boogaloo","gaegu","comfortaa"],
+  communion:["parisienne","cormorant","cinzeldec","sacramento","librebaskerville","poiret","satisfy","pinyon"],
+  graduation:["pinyon","cinzeldec","bebas","playfair","satisfy","alexbrush","specialelite","sacramento"],
+  anniversary:["alexbrush","bodoni","poiret","tangerine","italiana","limelight","satisfy","allura"],
+  bridalshower:["parisienne","abril","sacramento","josefin","satisfy","fraunces","comfortaa","bilbo"],
+  party:["pacifico","bebas","lobster","alfaslab","righteous","permanent","unbounded","berkshire"],
+  christmas:["berkshire","cinzeldec","satisfy","imfell","allura","playfair","specialelite","sacramento"],
+  free:["sacramento","montserrat","dmserif","permanent","amatic","bebas","satisfy","specialelite"]
 };
 function curFontSet(st){
   if(state.fontChoice&&state.fontChoice!=="auto"
@@ -2274,7 +2279,7 @@ es:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   phoneWillAdd:"La invitación pondrá la lada +{code} automáticamente.", phoneFull:"Así quedará tu WhatsApp: +{number}",
   lDeadline:"Confirmar antes del", fsMusic:"Música de la invitación", lMusicStyle:"Estilo musical",
   fsType:"Tipografía de la invitación", fontAuto:"Predefinida de la plantilla",
-  typeHint:"Elige la letra de los nombres y títulos, aparte de la predefinida de la plantilla. Cada tema trae opciones muy variadas acordes a su estilo: algunas manuscritas o caligráficas y otras no —serif, déco, sans moderna, vintage y display—, y tu elección se ve en el sobre y la portada de todas las plantillas y viaja en el enlace, el JPG, el PDF y el MP4. En el HTML permanente la letra va incrustada dentro del archivo, así se ve igual sin internet. La elección se guarda por tema en tu borrador de este navegador.",
+  typeHint:"Elige la letra de los nombres y títulos, aparte de la predefinida de la plantilla. En cada tema hay cuatro manuscritas o caligráficas bien distintas entre sí y cuatro no manuscritas variadas —serif, déco, sans moderna, vintage y display según el tema—, y tu elección se ve en el sobre y la portada de todas las plantillas y viaja en el enlace, el JPG, el PDF y el MP4. En el HTML permanente la letra va incrustada dentro del archivo, así se ve igual sin internet. La elección se guarda por tema en tu borrador de este navegador.",
   musicHint:"13 pistas instrumentales de sonido natural —piano, cuerdas, arpa, guitarra, bolero, jazz, caja de música y más— con fraseo y dinámica humanos. Toca una para escucharla al instante. O sube tu propio MP3: cada invitación guarda el suyo y suena también en el video MP4.",
   mp3Upload:"Subir mi MP3", mp3Preview:"Escuchar", mp3Pause:"Pausar", mp3Remove:"Quitar archivo", mp3None:"Sin archivo propio: suena la pista instrumental elegida.",
   mp3Hint:"MP3, M4A, WAV u OGG hasta 12 MB. Tu archivo queda incrustado en el HTML permanente y suena en el video MP4; en el enlace de WhatsApp suena la pista instrumental (un MP3 no cabe en un enlace). Tu archivo también se guarda en el borrador de este navegador cuando cabe, así sigue aquí si cierras y vuelves; si no cabe, te avisaremos y el HTML y el MP4 que exportes ya lo llevan dentro.",
@@ -2365,7 +2370,7 @@ en:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   phoneWillAdd:"The invitation will add the +{code} country code automatically.", phoneFull:"Your WhatsApp will be: +{number}",
   lDeadline:"RSVP by", fsMusic:"Invitation music", lMusicStyle:"Music style",
   fsType:"Invitation typography", fontAuto:"Template default",
-  typeHint:"Pick the lettering for the names and headings, beyond the template's predefined font. Each theme offers very varied options that suit its style: some handwritten or calligraphic and others not — serif, deco, modern sans, vintage and display — and your choice shows on the envelope and cover of every template and travels in the link, JPG, PDF and MP4. In the permanent HTML the lettering itself is embedded inside the file, so it looks the same with no internet. The choice is kept per theme in your draft in this browser.",
+  typeHint:"Pick the lettering for the names and headings, beyond the template's predefined font. Every theme offers four handwritten or calligraphic options, each clearly different from the others, plus four varied non-handwritten ones — serif, deco, modern sans, vintage and display as the theme suits — and your choice shows on the envelope and cover of every template and travels in the link, JPG, PDF and MP4. In the permanent HTML the lettering itself is embedded inside the file, so it looks the same with no internet. The choice is kept per theme in your draft in this browser.",
   musicHint:"13 natural-sounding instrumental tracks — piano, strings, harp, guitar, bolero, jazz, music box and more — with human phrasing and dynamics. Tap one to hear it right away. Or upload your own MP3: each invitation keeps its own, and it also plays in the MP4 video.",
   mp3Upload:"Upload my MP3", mp3Preview:"Listen", mp3Pause:"Pause", mp3Remove:"Remove file", mp3None:"No custom file: the chosen instrumental track plays.",
   mp3Hint:"MP3, M4A, WAV or OGG up to 12 MB. Your file is embedded in the permanent HTML and plays in the MP4 video; the WhatsApp link plays the instrumental track (an MP3 does not fit in a link). Your file is also kept in this browser's draft when it fits, so it is still here if you close and come back; if it does not fit we will tell you, and the HTML and MP4 you export already carry it inside.",
