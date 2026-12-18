@@ -18,9 +18,10 @@
      the letters to arrive. Latin + latin-ext subsets. In the
      single-file package every rule below carries its font embedded,
      so the editor works offline; the permanent HTML export embeds the
-     chosen faces from these same rules. Only on the published web
-     page, if a face still cannot load, the same families are rescued
-     from Google Fonts instead of a generic letter. -->
+     chosen faces from these same rules. Where the published page
+     rewrites these urls into placeholders, the script registers the
+     same files through the FontFace API instead (see
+     registerFontsViaJS), with Google Fonts only as a last rescue. -->
 <style id="fontFaces">
 /* latin-ext */
 @font-face {
@@ -1382,6 +1383,8 @@ legend{font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;pad
 .fontcard[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:var(--chip)}
 .fontcard .fp{display:block;line-height:1.25;max-width:100%;overflow-wrap:break-word}
 .fontcard .fl{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);line-height:1.45}
+.fontcard .fh{font-size:10px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);
+  border:1px solid var(--gold);border-radius:999px;padding:2px 9px;line-height:1.5}
 
 /* Export list */
 .exports{display:grid;gap:10px}
@@ -1404,7 +1407,10 @@ legend{font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;pad
 footer{max-width:1240px;margin:0 auto;padding:0 18px 44px;text-align:center;color:var(--muted);font-weight:300;font-size:14px;line-height:1.6}
 
 /* Guest mode */
-body.guest .topbar,body.guest .hero,body.guest .styles,body.guest .roadmap,body.guest .tabs,
+body.guest{overflow:hidden;height:100dvh}
+/* scoped to the editor's own sections: a bare .hero here also hid
+   the invitation's cover section inside .inv for real guests */
+body.guest .topbar,body.guest>section.hero,body.guest>section.styles,body.guest>section.roadmap,body.guest .tabs,
 body.guest #panel-edit,body.guest #panel-export,body.guest footer,body.guest .previewbar{display:none!important}
 body.guest .layout{grid-template-columns:minmax(0,480px);grid-template-areas:"preview";justify-content:center;margin-top:0;padding:0;width:100%}
 /* grid-area/display must win over the mobile tab layout below, or the
@@ -2278,8 +2284,8 @@ es:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   phonePlaceholder:"Tu número personal", phoneFrequent:"Países frecuentes", phoneAll:"Todos los países",
   phoneWillAdd:"La invitación pondrá la lada +{code} automáticamente.", phoneFull:"Así quedará tu WhatsApp: +{number}",
   lDeadline:"Confirmar antes del", fsMusic:"Música de la invitación", lMusicStyle:"Estilo musical",
-  fsType:"Tipografía de la invitación", fontAuto:"Predefinida de la plantilla",
-  typeHint:"Elige la letra de los nombres y títulos, aparte de la predefinida de la plantilla. En cada tema hay cuatro manuscritas o caligráficas bien distintas entre sí y cuatro no manuscritas variadas —serif, déco, sans moderna, vintage y display según el tema—, y tu elección se ve en el sobre y la portada de todas las plantillas y viaja en el enlace, el JPG, el PDF y el MP4. En el HTML permanente la letra va incrustada dentro del archivo, así se ve igual sin internet. La elección se guarda por tema en tu borrador de este navegador.",
+  fsType:"Tipografía de la invitación", fontAuto:"Predefinida de la plantilla", fontHand:"✒ Manuscrita",
+  typeHint:"Elige la letra de los nombres y títulos, aparte de la predefinida de la plantilla. En cada tema hay cuatro manuscritas o caligráficas bien distintas entre sí —van primero, justo tras la predefinida, marcadas «✒ Manuscrita»— y cuatro no manuscritas variadas —serif, déco, sans moderna, vintage y display según el tema—, y tu elección se ve en el sobre y la portada de todas las plantillas y viaja en el enlace, el JPG, el PDF y el MP4. En el HTML permanente la letra va incrustada dentro del archivo, así se ve igual sin internet. La elección se guarda por tema en tu borrador de este navegador.",
   musicHint:"13 pistas instrumentales de sonido natural —piano, cuerdas, arpa, guitarra, bolero, jazz, caja de música y más— con fraseo y dinámica humanos. Toca una para escucharla al instante. O sube tu propio MP3: cada invitación guarda el suyo y suena también en el video MP4.",
   mp3Upload:"Subir mi MP3", mp3Preview:"Escuchar", mp3Pause:"Pausar", mp3Remove:"Quitar archivo", mp3None:"Sin archivo propio: suena la pista instrumental elegida.",
   mp3Hint:"MP3, M4A, WAV u OGG hasta 12 MB. Tu archivo queda incrustado en el HTML permanente y suena en el video MP4; en el enlace de WhatsApp suena la pista instrumental (un MP3 no cabe en un enlace). Tu archivo también se guarda en el borrador de este navegador cuando cabe, así sigue aquí si cierras y vuelves; si no cabe, te avisaremos y el HTML y el MP4 que exportes ya lo llevan dentro.",
@@ -2330,11 +2336,11 @@ es:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   expLinkB:"Copiar enlace completo",
   expWaT:"Mensaje para WhatsApp", expWaP:"Texto listo para pegar en WhatsApp junto con tu enlace o el archivo HTML adjunto.",
   expWaB:"Copiar mensaje",
-  expJpgT:"Imagen JPG", expJpgP:"Tarjeta elegante 1080 × 1350, con tu foto enmarcada o el fondo predefinido de la plantilla, para enviar por WhatsApp o redes sociales.",
+  expJpgT:"Imagen JPG completa", expJpgP:"Imagen alta con la invitación COMPLETA, todas las secciones apiladas y legibles de arriba abajo: sobre con sello, portada con tu foto enmarcada o el fondo predefinido, cuenta regresiva, historia, lugares, programa, vestimenta y regalos, confirmación y cierre. Para enviar por WhatsApp o redes sociales.",
   expJpgB:"Descargar JPG",
-  expPdfT:"PDF imprimible", expPdfP:"La misma tarjeta en PDF, lista para imprimir o adjuntar por correo.",
+  expPdfT:"PDF completo", expPdfP:"La invitación COMPLETA en PDF de varias páginas, una por sección: sobre, portada, cuenta regresiva, historia, lugares, programa, vestimenta y regalos, confirmación y cierre. Listo para imprimir o adjuntar por correo.",
   expPdfB:"Descargar PDF",
-  expVidT:"Video MP4 vertical", expVidP:"Clip animado MP4 de 6 segundos (720 × 1280) con sonido y tu foto enmarcada o el fondo predefinido de la plantilla: graba la música elegida, tu MP3 subido o la pista instrumental (la escucharás mientras se graba). Para estados de WhatsApp, Reels o TikTok. Se graba en tu navegador; si tu navegador no admite MP4, se descarga como WebM, también con sonido.",
+  expVidT:"Video MP4 vertical", expVidP:"Video MP4 vertical de la invitación completa (720 × 1280, de 18 a 25 segundos según las secciones): el sobre cerrado con su sello se abre y la cámara recorre sola la portada con tu foto enmarcada o el fondo predefinido, la cuenta regresiva, la historia, los lugares con su botón de mapa, el programa, la vestimenta y los regalos, y la confirmación por WhatsApp, con tiempo para leer cada sección. Graba la música elegida, tu MP3 subido o la pista instrumental, con fundido final (la escucharás mientras se graba). Para WhatsApp, Reels o TikTok. Se graba en tu navegador; si tu navegador no admite MP4, se descarga como WebM, también con sonido.",
   expVidB:"Grabar MP4", expVidBusy:"Grabando…",
   expIcsT:"Añadir al calendario", expIcsP:"Archivo .ics con la zona horaria del evento, direcciones y recordatorio un día antes, para que el invitado guarde la fecha en su teléfono.",
   expIcsB:"Descargar .ics",
@@ -2369,8 +2375,8 @@ en:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   phonePlaceholder:"Your personal number", phoneFrequent:"Most used", phoneAll:"All countries",
   phoneWillAdd:"The invitation will add the +{code} country code automatically.", phoneFull:"Your WhatsApp will be: +{number}",
   lDeadline:"RSVP by", fsMusic:"Invitation music", lMusicStyle:"Music style",
-  fsType:"Invitation typography", fontAuto:"Template default",
-  typeHint:"Pick the lettering for the names and headings, beyond the template's predefined font. Every theme offers four handwritten or calligraphic options, each clearly different from the others, plus four varied non-handwritten ones — serif, deco, modern sans, vintage and display as the theme suits — and your choice shows on the envelope and cover of every template and travels in the link, JPG, PDF and MP4. In the permanent HTML the lettering itself is embedded inside the file, so it looks the same with no internet. The choice is kept per theme in your draft in this browser.",
+  fsType:"Invitation typography", fontAuto:"Template default", fontHand:"✒ Handwritten",
+  typeHint:"Pick the lettering for the names and headings, beyond the template's predefined font. Every theme offers four handwritten or calligraphic options, each clearly different from the others — they come first, right after the template default, marked “✒ Handwritten” — plus four varied non-handwritten ones — serif, deco, modern sans, vintage and display as the theme suits — and your choice shows on the envelope and cover of every template and travels in the link, JPG, PDF and MP4. In the permanent HTML the lettering itself is embedded inside the file, so it looks the same with no internet. The choice is kept per theme in your draft in this browser.",
   musicHint:"13 natural-sounding instrumental tracks — piano, strings, harp, guitar, bolero, jazz, music box and more — with human phrasing and dynamics. Tap one to hear it right away. Or upload your own MP3: each invitation keeps its own, and it also plays in the MP4 video.",
   mp3Upload:"Upload my MP3", mp3Preview:"Listen", mp3Pause:"Pause", mp3Remove:"Remove file", mp3None:"No custom file: the chosen instrumental track plays.",
   mp3Hint:"MP3, M4A, WAV or OGG up to 12 MB. Your file is embedded in the permanent HTML and plays in the MP4 video; the WhatsApp link plays the instrumental track (an MP3 does not fit in a link). Your file is also kept in this browser's draft when it fits, so it is still here if you close and come back; if it does not fit we will tell you, and the HTML and MP4 you export already carry it inside.",
@@ -2419,11 +2425,11 @@ en:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   expLinkB:"Copy full link",
   expWaT:"WhatsApp message", expWaP:"Ready-to-paste text for WhatsApp, together with your link or the attached HTML file.",
   expWaB:"Copy message",
-  expJpgT:"JPG image", expJpgP:"Elegant 1080 × 1350 card, with your framed photo or the template's predefined background, to send via WhatsApp or social media.",
+  expJpgT:"Complete JPG image", expJpgP:"Tall image with the COMPLETE invitation, every section stacked and readable top to bottom: sealed envelope, cover with your framed photo or the template's predefined background, countdown, story, venues, schedule, dress code and gifts, RSVP and closing. To send via WhatsApp or social media.",
   expJpgB:"Download JPG",
-  expPdfT:"Printable PDF", expPdfP:"The same card as a PDF, ready to print or attach to an email.",
+  expPdfT:"Complete PDF", expPdfP:"The COMPLETE invitation as a multi-page PDF, one page per section: envelope, cover, countdown, story, venues, schedule, dress code and gifts, RSVP and closing. Ready to print or attach to an email.",
   expPdfB:"Download PDF",
-  expVidT:"Vertical MP4 video", expVidP:"6-second animated MP4 clip (720 × 1280) with sound and your framed photo or the template's predefined background: it records the chosen music — your uploaded MP3 or the instrumental track (you will hear it while it records). For WhatsApp status, Reels or TikTok. Recorded right in your browser; if your browser lacks MP4, it downloads as WebM, also with sound.",
+  expVidT:"Vertical MP4 video", expVidP:"Vertical MP4 video of the complete invitation (720 × 1280, 18 to 25 seconds depending on the sections): the sealed envelope opens and the view auto-scrolls through the cover with your framed photo or the template's predefined background, the countdown, the story, the venues with their map buttons, the schedule, dress code and gifts, and the WhatsApp RSVP, holding each section long enough to read. It records the chosen music — your uploaded MP3 or the instrumental track — with a final fade-out (you will hear it while it records). For WhatsApp, Reels or TikTok. Recorded right in your browser; if your browser lacks MP4, it downloads as WebM, also with sound.",
   expVidB:"Record MP4", expVidBusy:"Recording…",
   expIcsT:"Add to calendar", expIcsP:".ics file with the event time zone, addresses and a one-day-before reminder, so guests can save the date on their phone.",
   expIcsB:"Download .ics",
@@ -2606,7 +2612,7 @@ var INV_CSS = [
 " background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--inv-soft) 85%,transparent),transparent 60%),",
 " radial-gradient(90% 50% at 110% 110%,color-mix(in srgb,var(--inv-accent) 16%,transparent),transparent 60%),",
 " linear-gradient(175deg,color-mix(in srgb,var(--inv-soft) 55%,var(--inv-bg)),var(--inv-bg) 42%,color-mix(in srgb,var(--inv-soft) 38%,var(--inv-bg)));",
-" font-family:var(--inv-display);-webkit-overflow-scrolling:touch;scrollbar-width:none}",
+" font-family:var(--inv-display);-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}",
 ".inv::-webkit-scrollbar{display:none}",
 ".inv section{padding:44px 30px;text-align:center;position:relative}",
 ".inv .caps{font-family:var(--inv-sans);font-size:12px;letter-spacing:3.5px;text-transform:uppercase;color:var(--inv-accent);font-weight:500}",
@@ -2659,7 +2665,7 @@ var INV_CSS = [
 /* envelope */
 ".env{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;",
 " text-align:center;padding:36px 28px;background:radial-gradient(110% 55% at 50% -8%,color-mix(in srgb,var(--inv-accent) 20%,transparent),transparent 62%),linear-gradient(165deg,var(--inv-soft),var(--inv-bg) 62%);",
-" color:var(--inv-ink);font-family:var(--inv-display);overflow-y:auto;overflow-x:hidden;transition:transform 1s cubic-bezier(.7,0,.3,1) .55s,opacity .8s ease .55s}",
+" color:var(--inv-ink);font-family:var(--inv-display);overflow-y:auto;overflow-x:hidden;cursor:pointer;touch-action:pan-y;overscroll-behavior:contain;transition:transform 1s cubic-bezier(.7,0,.3,1) .55s,opacity .8s ease .55s}",
 ".env .flap{position:absolute;top:0;left:0;right:0;height:34%;background:linear-gradient(180deg,var(--inv-soft),transparent);",
 " clip-path:polygon(0 0,100% 0,50% 100%);border-bottom:1px solid var(--inv-line);transform-origin:top center;",
 " transition:transform .9s cubic-bezier(.7,0,.3,1);opacity:.9}",
@@ -3537,87 +3543,87 @@ function envelopeHTML(photoSrc,personal){
    own uploaded MP3 file, embedded per invitation. ===== */
 var MUSIC_PROFILES={
   elegant:{bpm:72,beats:4,lead:"piano",accomp:"arp",shaker:0,vol:.9,
-    chords:[[60,64,67,71,74],[57,60,64,67,71],[53,57,60,64,67],[55,59,62,65,69]],
+    chords:[[60,64,67,71,74],[57,60,64,67,71],[53,57,60,64,67],[55,59,62,69,74]],
     bass:[36,33,41,43],
     melody:[[76,0,1],[79,1,1],[81,2,2],[79,4,1.5],[76,5.5,.5],[74,6,2],
             [72,8,1],[76,9,1],[79,10,2],[81,12,1],[79,13,1],[76,14,2]]},
-  waltz:{bpm:158,beats:3,lead:"piano",accomp:"waltz",shaker:0,vol:.9,
+  waltz:{bpm:158,beats:3,lead:"piano",accomp:"waltz",shaker:0,vol:.8,
     chords:[[60,64,67,71],[57,60,64,67],[53,57,60,65],[55,59,62,65]],
     bass:[36,33,41,43],
     melody:[[79,0,1],[76,1,1],[72,2,1],[74,3,1],[76,4,1],[79,5,1],
-            [81,6,2],[79,8,1],[76,9,1],[74,10,1],[72,11,1],[76,12,3]]},
-  festive:{bpm:112,beats:4,lead:"piano",accomp:"pluck",shaker:1,vol:.85,
-    chords:[[60,64,67,72],[53,57,60,65],[57,60,64,69],[55,59,62,67]],
-    bass:[36,41,33,43],
+            [81,6,2],[79,8,1],[74,9,1],[71,10,1],[74,11,1]]},
+  festive:{bpm:112,beats:4,lead:"piano",accomp:"pluck",shaker:1,vol:.82,
+    chords:[[60,64,67,72],[53,57,60,65],[57,60,64,69],[60,64,67,72]],
+    bass:[36,41,33,36],
     melody:[[72,0,.5],[76,1,.5],[79,2,1],[76,3,.5],[79,4,.5],[81,5,1],[79,6,1],
-            [76,7,.5],[74,8,.5],[76,9,1],[79,10,1],[84,11,1],[79,12,1],[76,13,.5],[74,14,.5],[72,15,1]]},
-  playful:{bpm:122,beats:4,lead:"box",accomp:"pluck",shaker:1,vol:.8,
+            [77,7,.5],[74,8,.5],[76,9,1],[79,10,1],[84,11,1],[79,12,1],[76,13,.5],[74,14,.5],[72,15,1]]},
+  playful:{bpm:122,beats:4,lead:"box",accomp:"pluck",shaker:1,vol:.84,
     chords:[[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]],
     bass:[36,43,33,41],
     melody:[[72,0,.5],[74,1,.5],[76,2,.5],[79,3,.5],[76,4,1],[74,5,1],
-            [72,6,.5],[74,7,.5],[76,8,1],[79,9,.5],[81,10,.5],[79,11,1],[76,12,1],[74,13,1],[72,14,2]]},
+            [71,6,.5],[74,7,.5],[76,8,1],[79,9,.5],[81,10,.5],[79,11,1],[77,12,1],[74,13,1],[72,14,2]]},
   lullaby:{bpm:60,beats:4,lead:"box",accomp:"pad",shaker:0,vol:.85,
-    chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],
-    bass:[36,33,41,43],
+    chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[60,64,67,71]],
+    bass:[36,33,41,36],
     melody:[[76,0,1.5],[74,2,1],[72,3,1],[74,4,1.5],[76,6,2],
             [79,8,1.5],[76,10,1],[74,11,1],[72,12,1.5],[74,14,2]]},
-  christmas:{bpm:100,beats:4,lead:"bell",accomp:"arp",shaker:2,vol:.85,
+  christmas:{bpm:100,beats:4,lead:"bell",accomp:"arp",shaker:1,vol:.85,
     chords:[[60,64,67,72],[55,59,62,67],[57,60,64,69],[55,59,62,67]],
     bass:[36,43,33,43],
     melody:[[76,0,1],[76,1,1],[76,2,2],[76,4,1],[76,5,1],[76,6,2],
             [76,8,1],[79,9,1],[72,10,1.5],[74,11.5,.5],[76,12,4]]},
-  nocturne:{bpm:58,beats:4,lead:"piano",accomp:"nocturne",shaker:0,vol:.9,human:.02,
-    chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65],
-            [60,64,67,71],[57,60,64,67],[50,53,57,60],[55,59,62,65]],
-    bass:[36,33,41,43,36,33,38,43],
+  nocturne:{bpm:58,beats:4,lead:"piano",accomp:"nocturne",shaker:0,vol:.9,human:.011,
+    chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,69],
+            [60,64,67,71],[57,60,64,67],[50,53,57,60],[60,64,67,71]],
+    bass:[36,33,41,43,36,33,38,36],
     melody:[[76,0,1.5],[79,1.5,.5],[81,2,2],[79,4,1],[76,5,1],[74,6,2],
             [72,8,1.5],[76,9.5,.5],[79,10,2],[81,12,1.5],[79,13.5,.5],[76,14,2],
             [74,16,1],[76,17,1],[79,18,2],[76,20,1],[74,21,1],[72,22,2],
             [74,24,1.5],[76,25.5,.5],[74,26,1],[72,27,1],[71,28,2],[72,30,2]]},
-  strings:{bpm:66,beats:4,lead:"strings",accomp:"cinematic",shaker:0,vol:.92,human:.018,
+  strings:{bpm:66,beats:4,lead:"strings",accomp:"cinematic",shaker:0,vol:.82,human:.01,
     chords:[[60,64,67,71],[57,60,64,67],[53,57,60,65],[55,59,62,67],
-            [60,64,67,71],[52,55,59,64],[53,57,60,65],[55,59,62,65]],
-    bass:[36,33,41,43,36,40,41,43],
-    melody:[[76,0,3],[79,4,2],[81,6,2],[79,8,3],[76,12,2],[74,14,2],
-            [72,16,3],[76,20,2],[79,22,2],[81,24,3],[79,28,2],[76,30,2]]},
+            [60,64,67,71],[52,55,59,64],[53,57,60,65],[60,64,67,71]],
+    bass:[36,33,41,43,36,40,41,36],
+    melody:[[76,0,3.9],[79,4,2],[81,6,2],[79,8,3.9],[76,12,2],[74,14,2],
+            [72,16,3.9],[76,20,2],[79,22,2],[81,24,3.9],[79,28,2],[76,30,2]]},
   harp:{bpm:76,beats:4,lead:"harp",accomp:"harp",shaker:0,vol:.88,
     chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65],
-            [60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,67]],
-    bass:[36,33,41,43,36,33,41,43],
+            [60,64,67,71],[57,60,64,67],[53,57,60,64],[60,64,67,71]],
+    bass:[36,33,41,43,36,33,41,36],
     melody:[[79,0,1.5],[76,1.5,.5],[72,2,2],[74,4,1],[76,5,1],[79,6,2],
             [81,8,1.5],[79,9.5,.5],[76,10,2],[74,12,1],[72,13,1],[74,14,2],
             [76,16,1.5],[79,17.5,.5],[81,18,2],[79,20,1],[76,21,1],[74,22,2],
             [72,24,1],[74,25,1],[76,26,2],[74,28,1],[71,29,1],[72,30,2]]},
   guitar:{bpm:92,beats:4,lead:"guitar",accomp:"finger",shaker:1,vol:.88,
     chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60],
-            [60,64,67],[55,59,62],[53,57,60],[55,59,62]],
-    bass:[36,43,33,41,36,43,41,43],
+            [60,64,67],[57,60,64],[55,59,62],[60,64,67]],
+    bass:[36,43,33,41,36,33,43,36],
     melody:[[72,0,.5],[76,1,.5],[79,2,1.5],[76,3.5,.5],[74,4,1],[71,5,1],[74,6,2],
-            [72,8,.5],[76,9,.5],[81,10,1.5],[79,11.5,.5],[76,12,1],[74,13,1],[72,14,2],
+            [72,8,.5],[76,9,.5],[81,10,1.5],[79,11.5,.5],[77,12,1],[74,13,1],[72,14,2],
             [76,16,.5],[79,17,.5],[84,18,1.5],[79,19.5,.5],[76,20,1],[74,21,1],[72,22,2],
             [74,24,1],[76,25,1],[74,26,1],[71,27,1],[72,28,4]]},
-  bolero:{bpm:82,beats:4,lead:"guitar",accomp:"bolero",shaker:2,vol:.9,human:.016,
+  bolero:{bpm:82,beats:4,lead:"guitar",accomp:"bolero",shaker:2,vol:1.04,human:.009,
     chords:[[57,60,64],[50,53,57],[52,56,59],[57,60,64],
-            [53,57,60],[50,53,57],[52,56,59],[57,60,64]],
-    bass:[33,38,40,33,41,38,40,33],
+            [53,57,60],[55,59,62],[52,56,59],[57,60,64]],
+    bass:[33,38,40,33,41,43,40,33],
     melody:[[76,0,1.5],[74,1.5,.5],[72,2,2],[69,4,1.5],[72,5.5,.5],[74,6,2],
-            [76,8,1.5],[74,9.5,.5],[71,10,2],[72,12,3],[76,16,1.5],[74,17.5,.5],
+            [76,8,1.5],[74,9.5,.5],[71,10,2],[72,12,3],[76,15,1],[77,16,1.5],[74,17.5,.5],
             [72,18,2],[74,20,1],[76,21,1],[77,22,2],[76,24,1.5],[74,25.5,.5],
-            [72,26,1],[71,27,1],[69,28,4]]},
-  jazz:{bpm:96,beats:4,lead:"piano",accomp:"jazz",shaker:2,vol:.86,swing:.32,
-    chords:[[60,64,67,71],[57,61,64,67],[50,53,57,60],[55,59,62,65],
-            [60,64,67,71],[57,61,64,67],[50,53,57,60],[55,59,62,64]],
-    bass:[36,33,38,43,36,33,38,43],
+            [74,26,1],[71,27,1],[69,28,4]]},
+  jazz:{bpm:96,beats:4,lead:"piano",accomp:"jazz",shaker:2,vol:.95,swing:.32,
+    chords:[[60,64,67,71],[57,60,64,67],[50,53,57,60],[55,59,62,65],
+            [60,64,67,71],[57,60,64,67],[50,53,57,60],[60,64,67,71]],
+    bass:[36,33,38,43,36,33,38,36],
     melody:[[76,0,.5],[79,1,1],[81,2.5,.5],[79,3,1],[76,4,.5],[74,5,1],[72,6.5,.5],[74,7,1],
             [76,8,1.5],[79,9.5,.5],[81,10,1],[84,11,1],[83,12,.5],[81,13,1],[79,14,2],
             [76,16,.5],[74,17,1],[72,18.5,.5],[74,19,1],[76,20,1.5],[74,21.5,.5],[72,22,2],
             [74,24,.5],[76,25,1],[79,26.5,.5],[76,27,1],[74,28,1],[72,29,3]]},
   ukulele:{bpm:118,beats:4,lead:"uke",accomp:"uke",shaker:1,vol:.82,
     chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60],
-            [60,64,67],[55,59,62],[53,57,60],[55,59,62]],
-    bass:[36,43,33,41,36,43,41,43],
+            [60,64,67],[55,59,62],[57,60,64],[60,64,67]],
+    bass:[36,43,33,41,36,43,33,36],
     melody:[[72,0,.5],[76,1,.5],[79,2,1],[76,3,.5],[79,4,.5],[81,5,1],[79,6,1],
-            [76,7,.5],[74,8,.5],[76,9,1],[79,10,1],[84,11,1],[79,12,1],[76,13,.5],
+            [76,7,.5],[74,8,.5],[76,9,1],[79,10,1],[84,11,1],[79,12,1],[77,13,.5],
             [74,14,.5],[72,15,1],[72,16,.5],[76,17,.5],[79,18,1],[81,19,1],[79,20,1],
             [76,21,1],[74,22,1],[76,23,1],[72,24,2],[74,26,1],[76,27,1],[72,28,4]]}
 };
@@ -3707,20 +3713,39 @@ function createMusic(profile,mp3,opts){
   }
   /* --- synthesized instruments with room reverb, stereo placement,
      vibrato, phrase dynamics and human timing, so the tracks sound
-     played rather than sequenced --- */
+     played rather than sequenced.
+     Playback is scheduled event by event about a second ahead of
+     the audio clock, so a busy main thread (envelope animation,
+     confetti, image decoding) cannot starve it: notes are never
+     fired late in a bunch, and after a long stall the grid simply
+     resyncs instead of stuttering. Each note is one oscillator
+     with a harmonic wave through one filter, which keeps node
+     churn (and phone CPU) low. --- */
   var ctx=null, master=null, verb=null, noiseBuf=null, timer=null;
   var compNode=null, streamDest=null;
-  var playing=false, bar=0, nextTime=0;
+  var pianoWave=null, pluckWave=null, bassWave=null;
+  var hammerBus=null, pickBus=null, bowBus=null, shakerBus=null;
+  var noiseOuts=[]; /* shared-bus outputs, rerouted per generation */
+  var voiceBus=null, verbIn=null; /* per-start generation buses */
+  var playing=false, bar=0, nextBarTime=0, queue=[];
   var vol=profile.vol;
+  var LOOKAHEAD=1.0;
   function mtof(m){ return 440*Math.pow(2,(m-69)/12); }
-  function human(t,amt){ return t+(Math.random()-.5)*2*(amt||.012); }
-  function vel(v){ return v*(.9+Math.random()*.2); }
-  function clampPan(m){ return Math.max(-.55,Math.min(.55,(m-62)/42)); }
+  function human(t,amt){ return t+(Math.random()-.5)*2*(amt||.006); }
+  function vel(v){ return v*(.94+Math.random()*.12); }
+  function clampPan(m){ return Math.max(-.5,Math.min(.5,(m-62)/44)); }
+  function wave(amps){
+    var real=new Float32Array(amps.length), imag=new Float32Array(amps.length);
+    for(var i=0;i<amps.length;i++) imag[i]=amps[i];
+    return ctx.createPeriodicWave(real,imag);
+  }
   function build(){
     var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
     ctx=new AC();
     var comp=ctx.createDynamicsCompressor();
-    comp.threshold.value=-20; comp.ratio.value=4; comp.connect(ctx.destination);
+    comp.threshold.value=-16; comp.ratio.value=3; comp.knee.value=16;
+    comp.attack.value=.008; comp.release.value=.22;
+    comp.connect(ctx.destination);
     compNode=comp;
     /* tap the finished mix so the MP4 recorder captures exactly
        what the host hears, reverb included */
@@ -3729,267 +3754,414 @@ function createMusic(profile,mp3,opts){
       comp.connect(streamDest);
     }
     master=ctx.createGain(); master.gain.value=0; master.connect(comp);
-    /* generated room impulse: stereo noise with exponential decay */
-    var len=Math.floor(ctx.sampleRate*2.6), imp=ctx.createBuffer(2,len,ctx.sampleRate);
+    /* generated room impulse: stereo noise, short and dark so it
+       glues the notes without washing them out or eating CPU */
+    var len=Math.floor(ctx.sampleRate*1.7), imp=ctx.createBuffer(2,len,ctx.sampleRate);
     for(var ch=0;ch<2;ch++){ var d=imp.getChannelData(ch);
-      for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
+      for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2); }
     verb=ctx.createConvolver(); verb.buffer=imp;
-    var wet=ctx.createGain(); wet.gain.value=.34;
-    verb.connect(wet); wet.connect(master);
+    var verbLp=ctx.createBiquadFilter(); verbLp.type="lowpass";
+    verbLp.frequency.value=3400;
+    var wet=ctx.createGain(); wet.gain.value=.2;
+    verb.connect(verbLp); verbLp.connect(wet); wet.connect(master);
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
     var nd=noiseBuf.getChannelData(0);
     for(var j=0;j<nd.length;j++) nd[j]=Math.random()*2-1;
+    pianoWave=wave([0,1,.45,.18,.08,.035]);
+    pluckWave=wave([0,1,.5,.24,.1]);
+    bassWave=wave([0,1,.28,.08]);
+    /* shared noise buses: one filter each, reused by every note */
+    function noiseBus(type,freq,q,wetAmt){
+      var f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+      if(q) f.Q.value=q;
+      var g=ctx.createGain(); g.gain.value=1;
+      f.connect(g);
+      var wg=null;
+      if(wetAmt){ wg=ctx.createGain(); wg.gain.value=wetAmt; g.connect(wg); }
+      noiseOuts.push({dry:g,wet:wg});
+      return f;
+    }
+    hammerBus=noiseBus("bandpass",1900,.7,.15);
+    pickBus=noiseBus("highpass",3000,0,0);
+    bowBus=noiseBus("bandpass",2400,.6,.4);
+    var shp=ctx.createBiquadFilter(); shp.type="highpass"; shp.frequency.value=7000;
+    var slp=ctx.createBiquadFilter(); slp.type="lowpass"; slp.frequency.value=11000;
+    var sg=ctx.createGain(); sg.gain.value=.55;
+    shp.connect(slp); slp.connect(sg);
+    var swg=ctx.createGain(); swg.gain.value=.18; sg.connect(swg);
+    noiseOuts.push({dry:sg,wet:swg});
+    shakerBus=shp;
     return true;
   }
+  /* A fresh pair of buses per start(): disconnecting the old pair
+     silences every note of the previous take at once, including
+     ones already scheduled ahead, so stop/start and track changes
+     never overlap or double-schedule. */
+  function newGeneration(){
+    killGeneration();
+    voiceBus=ctx.createGain(); voiceBus.gain.value=1; voiceBus.connect(master);
+    verbIn=ctx.createGain(); verbIn.gain.value=1; verbIn.connect(verb);
+    noiseOuts.forEach(function(o){
+      try{ o.dry.disconnect(); }catch(e){}
+      o.dry.connect(voiceBus);
+      if(o.wet){ o.dry.connect(o.wet);
+        try{ o.wet.disconnect(); }catch(e){} o.wet.connect(verbIn); }
+    });
+  }
+  function killGeneration(){
+    if(voiceBus){ try{ voiceBus.disconnect(); }catch(e){} voiceBus=null; }
+    if(verbIn){ try{ verbIn.disconnect(); }catch(e){} verbIn=null; }
+  }
   function send(node,wetAmt,pan){
-    var dest=master;
-    if(pan&&ctx.createStereoPanner){
+    var dest=voiceBus||master;
+    if(pan&&Math.abs(pan)>.04&&ctx.createStereoPanner){
       var p=ctx.createStereoPanner(); p.pan.value=pan;
-      node.connect(p); p.connect(master); dest=p;
-    } else node.connect(master);
-    if(wetAmt){ var g=ctx.createGain(); g.gain.value=wetAmt; node.connect(g); g.connect(verb); }
-    return dest;
+      node.connect(p); p.connect(dest);
+    } else node.connect(dest);
+    if(wetAmt&&verbIn){
+      var g=ctx.createGain(); g.gain.value=wetAmt;
+      node.connect(g); g.connect(verbIn);
+    }
+  }
+  function cleanup(src,nodes){
+    src.onended=function(){
+      try{ src.disconnect(); }catch(e){}
+      for(var i=0;i<nodes.length;i++){ try{ nodes[i].disconnect(); }catch(e){} }
+    };
+  }
+  function noiseHit(bus,t,peak,decay,attack){
+    var n=ctx.createBufferSource(); n.buffer=noiseBuf;
+    var g=ctx.createGain(); g.gain.value=0;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(peak,t+(attack||.004));
+    g.gain.exponentialRampToValueAtTime(.0001,t+decay);
+    n.connect(g); g.connect(bus);
+    n.start(t,Math.random()*.5); n.stop(t+decay+.05);
+    cleanup(n,[g]);
   }
   function piano(m,t,v,dur){
-    var f=mtof(m), out=ctx.createGain(); out.gain.value=1;
-    var lp=ctx.createBiquadFilter(); lp.type="lowpass";
-    lp.frequency.value=850+v*4300; lp.Q.value=.4;
-    lp.connect(out); send(out,.5,clampPan(m));
-    /* low strings ring longer than high ones, like a real piano */
-    var ring=m<48?4.4:m<60?3.6:m<72?2.8:2.1;
-    [[1,1,1],[1,.32,.92],[2,.42,.56],[3,.16,.33],[4,.07,.21],[5.01,.03,.14]].forEach(function(h,hi){
-      var o=ctx.createOscillator(), g=ctx.createGain();
-      o.type="sine"; o.frequency.value=f*h[0];
-      o.detune.value=(hi===1?4.5:0)+(Math.random()-.5)*4;
-      var dec=Math.min(ring*h[2],dur+1.7);
-      g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(v*h[1]*.3,t+.006);
-      g.gain.exponentialRampToValueAtTime(Math.max(.0001,v*h[1]*.09),t+Math.min(.32,dec*.4));
-      g.gain.exponentialRampToValueAtTime(.0001,t+dec);
-      o.connect(g); g.connect(lp); o.start(t); o.stop(t+dec+.1);
-    });
-    /* soft hammer thump */
-    var n=ctx.createBufferSource(); n.buffer=noiseBuf;
-    var nf=ctx.createBiquadFilter(); nf.type="bandpass"; nf.frequency.value=Math.min(3200,f*4);
-    var ng=ctx.createGain(); ng.gain.setValueAtTime(v*.045,t);
-    ng.gain.exponentialRampToValueAtTime(.0001,t+.05);
-    n.connect(nf); nf.connect(ng); ng.connect(master); n.start(t); n.stop(t+.08);
+    var f=mtof(m);
+    var o=ctx.createOscillator(); o.setPeriodicWave(pianoWave);
+    o.frequency.value=f; o.detune.value=(Math.random()-.5)*5;
+    var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.Q.value=.4;
+    /* brightness follows velocity, then darkens as the string rings */
+    var bright=700+v*3800;
+    lp.frequency.value=bright;
+    lp.frequency.setValueAtTime(bright,t);
+    var ring=m<48?3.4:m<60?2.8:m<72?2.2:1.7;
+    var dec=Math.min(ring,dur+1.4);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(420,bright*.42),t+dec);
+    var g=ctx.createGain(); g.gain.value=0;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(v*.34,t+.005);
+    g.gain.exponentialRampToValueAtTime(Math.max(.0001,v*.1),t+Math.min(.3,dec*.4));
+    g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+    o.connect(lp); lp.connect(g); send(g,.42,clampPan(m));
+    o.start(t); o.stop(t+dec+.08);
+    cleanup(o,[lp,g]);
+    if(v>.25) noiseHit(hammerBus,t,v*.028,.05,.003); /* soft hammer thump */
   }
-  function strings(m,t,v,dur,isLead){
-    var f=mtof(m), out=ctx.createGain();
+  function strings(m,t,v,dur,isLead,lfo){
+    var f=mtof(m), out=ctx.createGain(); out.gain.value=0;
     var lp=ctx.createBiquadFilter(); lp.type="lowpass";
-    lp.frequency.value=isLead?1900:1050; lp.Q.value=.3;
-    lp.connect(out); send(out,.8,clampPan(m)*.7);
-    var peak=v*(isLead?.2:.11);
+    lp.frequency.value=isLead?1800:1000; lp.Q.value=.3;
+    lp.connect(out); send(out,.65,clampPan(m)*.7);
+    var peak=v*(isLead?.2:.105);
     out.gain.setValueAtTime(0,t);
-    out.gain.linearRampToValueAtTime(peak,t+Math.min(isLead?.28:.7,dur*.4));
-    out.gain.setValueAtTime(peak,t+Math.max(.1,dur-.45));
-    out.gain.linearRampToValueAtTime(0,t+dur+.3);
-    /* vibrato that blooms after the attack, as a player's would */
-    var lfo=ctx.createOscillator(), lg=ctx.createGain();
-    lfo.frequency.value=4.6+Math.random()*.9;
-    lg.gain.setValueAtTime(0,t);
-    lg.gain.linearRampToValueAtTime(isLead?9:6,t+Math.min(1.1,dur));
-    lfo.connect(lg); lfo.start(t); lfo.stop(t+dur+.45);
-    [-7,0,7].forEach(function(det){
-      var o=ctx.createOscillator(); o.type="sawtooth"; o.frequency.value=f; o.detune.value=det;
-      lg.connect(o.detune);
-      o.connect(lp); o.start(t); o.stop(t+dur+.45);
+    out.gain.linearRampToValueAtTime(peak,t+Math.min(isLead?.26:.65,dur*.4));
+    out.gain.setValueAtTime(peak,t+Math.max(.1,dur-.4));
+    out.gain.linearRampToValueAtTime(0,t+dur+.28);
+    var nodes=[lp,out];
+    [-6,6].forEach(function(det){
+      var o=ctx.createOscillator(); o.type="sawtooth";
+      o.frequency.value=f; o.detune.value=det;
+      if(lfo) lfo.connect(o.detune);
+      o.connect(lp); o.start(t); o.stop(t+dur+.4);
+      cleanup(o,[]);
     });
-    /* faint bow hair noise */
-    var n=ctx.createBufferSource(); n.buffer=noiseBuf; n.loop=true;
-    var nf=ctx.createBiquadFilter(); nf.type="bandpass"; nf.frequency.value=2400; nf.Q.value=.6;
-    var ng=ctx.createGain(); ng.gain.setValueAtTime(0,t);
-    ng.gain.linearRampToValueAtTime(v*.012,t+.3);
-    ng.gain.linearRampToValueAtTime(0,t+dur+.2);
-    n.connect(nf); nf.connect(ng); send(ng,.6,clampPan(m)*.7);
-    n.start(t,Math.random()*.5); n.stop(t+dur+.3);
+    if(isLead){
+      /* faint bow hair noise, lead only */
+      var n=ctx.createBufferSource(); n.buffer=noiseBuf; n.loop=true;
+      var ng=ctx.createGain(); ng.gain.value=0; ng.gain.setValueAtTime(0,t);
+      ng.gain.linearRampToValueAtTime(v*.01,t+.3);
+      ng.gain.linearRampToValueAtTime(0,t+dur+.15);
+      n.connect(ng); ng.connect(bowBus);
+      n.start(t,Math.random()*.5); n.stop(t+dur+.25);
+      cleanup(n,[ng]);
+    }
+  }
+  /* one vibrato LFO shared by a whole bar of pad strings */
+  function makeLfo(t,dur,depth){
+    var lfo=ctx.createOscillator(), lg=ctx.createGain(); lg.gain.value=0;
+    lfo.frequency.value=4.7+Math.random()*.7;
+    lg.gain.setValueAtTime(0,t);
+    lg.gain.linearRampToValueAtTime(depth,t+Math.min(1,dur));
+    lfo.connect(lg); lfo.start(t); lfo.stop(t+dur+.45);
+    cleanup(lfo,[lg]);
+    return lg;
   }
   function pluck(m,t,v,kind){
-    var f=mtof(m), out=ctx.createGain();
-    var bright=kind==="harp"?4200:kind==="uke"?3400:2600;
-    var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=bright;
-    lp.connect(out); send(out,kind==="harp"?.6:.35,clampPan(m));
-    var decScale=(kind==="harp"?1.9:kind==="uke"?.75:1.25)*(m<55?1.25:m>76?.7:1);
-    [[1,1,1.5],[2,.5,.9],[3,.22,.55],[4.02,.1,.35]].forEach(function(h){
-      var o=ctx.createOscillator(), g=ctx.createGain();
-      o.type=h[0]===1?"triangle":"sine"; o.frequency.value=f*h[0];
-      o.detune.value=(Math.random()-.5)*4;
-      var dec=h[2]*decScale;
+    var f=mtof(m);
+    var o=ctx.createOscillator(); o.setPeriodicWave(pluckWave);
+    o.frequency.value=f; o.detune.value=(Math.random()-.5)*4;
+    var bright=kind==="harp"?4000:kind==="uke"?3200:2400;
+    var lp=ctx.createBiquadFilter(); lp.type="lowpass";
+    lp.frequency.value=bright;
+    lp.frequency.setValueAtTime(bright,t);
+    var decScale=(kind==="harp"?1.8:kind==="uke"?.7:1.15)*(m<55?1.2:m>76?.7:1);
+    var dec=1.5*decScale;
+    lp.frequency.exponentialRampToValueAtTime(bright*.45,t+dec);
+    var g=ctx.createGain(); g.gain.value=0;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(v*.3,t+.004);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dec);
+    o.connect(lp); lp.connect(g);
+    send(g,kind==="harp"?.5:.3,clampPan(m));
+    o.start(t); o.stop(t+dec+.08);
+    cleanup(o,[lp,g]);
+    if(v>.3) noiseHit(pickBus,t,v*.02,.035,.003); /* fingertip / pick */
+  }
+  function partials(m,t,v,parts,wetAmt){
+    var f=mtof(m), out=ctx.createGain(); out.gain.value=1;
+    send(out,wetAmt,clampPan(m));
+    parts.forEach(function(h){
+      var o=ctx.createOscillator(); o.type="sine";
+      o.frequency.value=f*h[0];
+      var g=ctx.createGain(); g.gain.value=0;
       g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(v*h[1]*.26,t+.004);
-      g.gain.exponentialRampToValueAtTime(.0001,t+dec);
-      o.connect(g); g.connect(lp); o.start(t); o.stop(t+dec+.1);
+      g.gain.linearRampToValueAtTime(v*h[1],t+.004);
+      g.gain.exponentialRampToValueAtTime(.0001,t+h[2]);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t+h[2]+.08);
+      cleanup(o,[g]);
     });
-    /* fingertip / pick attack */
-    var n=ctx.createBufferSource(); n.buffer=noiseBuf;
-    var nf=ctx.createBiquadFilter(); nf.type="highpass"; nf.frequency.value=2800;
-    var ng=ctx.createGain(); ng.gain.setValueAtTime(v*.03,t);
-    ng.gain.exponentialRampToValueAtTime(.0001,t+.035);
-    n.connect(nf); nf.connect(ng); ng.connect(master);
-    n.start(t,Math.random()*.5); n.stop(t+.06);
   }
   function box(m,t,v){
-    var f=mtof(m+12);
-    [[1,1,1.9],[3.01,.28,.8],[5.4,.08,.4]].forEach(function(h){
-      var o=ctx.createOscillator(), g=ctx.createGain();
-      o.type="sine"; o.frequency.value=f*h[0];
-      g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(v*h[1]*.2,t+.003);
-      g.gain.exponentialRampToValueAtTime(.0001,t+h[2]);
-      o.connect(g); send(g,.65,clampPan(m)); o.start(t); o.stop(t+h[2]+.1);
-    });
+    partials(m+12,t,v*.2,[[1,1,1.9],[3.01,.26,.8],[5.4,.07,.4]],.55);
   }
   function bell(m,t,v){
-    var f=mtof(m);
-    [[1,1,2.6],[2.76,.4,1.5],[5.4,.16,.8],[8.9,.05,.4]].forEach(function(h){
-      var o=ctx.createOscillator(), g=ctx.createGain();
-      o.type="sine"; o.frequency.value=f*h[0];
-      g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(v*h[1]*.22,t+.004);
-      g.gain.exponentialRampToValueAtTime(.0001,t+h[2]);
-      o.connect(g); send(g,.7,clampPan(m)); o.start(t); o.stop(t+h[2]+.1);
-    });
+    partials(m,t,v*.22,[[1,1,2.4],[2.76,.38,1.3],[5.4,.14,.7]],.6);
   }
   function bassNote(m,t,v,dur){
-    var o=ctx.createOscillator(), g=ctx.createGain(), o2=ctx.createOscillator();
-    o.type="sine"; o.frequency.value=mtof(m);
-    o2.type="triangle"; o2.frequency.value=mtof(m)*2;
-    var g2=ctx.createGain(); g2.gain.value=.25;
+    var o=ctx.createOscillator(); o.setPeriodicWave(bassWave);
+    o.frequency.value=mtof(m);
+    var g=ctx.createGain(); g.gain.value=0; var peak=v*.32;
+    /* attack, settle to a sustain, release at the end: the low
+       end stays present instead of dying in the first second */
     g.gain.setValueAtTime(0,t);
-    g.gain.linearRampToValueAtTime(v*.34,t+.02);
+    g.gain.linearRampToValueAtTime(peak,t+.02);
+    g.gain.exponentialRampToValueAtTime(peak*.6,t+Math.min(.55,dur*.55));
+    g.gain.setValueAtTime(peak*.6,t+Math.max(.1,dur-.12));
     g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
-    o.start(t); o.stop(t+dur+.1); o2.start(t); o2.stop(t+dur+.1);
+    o.connect(g); g.connect(voiceBus||master);
+    o.start(t); o.stop(t+dur+.08);
+    cleanup(o,[g]);
   }
   function shaker(t,v){
     var n=ctx.createBufferSource(); n.buffer=noiseBuf;
-    n.playbackRate.value=.9+Math.random()*.2;
-    var hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=6200;
-    var g=ctx.createGain(); g.gain.setValueAtTime(0,t);
-    g.gain.linearRampToValueAtTime(v,t+.012);
-    g.gain.exponentialRampToValueAtTime(.0001,t+.09);
-    n.connect(hp); hp.connect(g); send(g,.25,(Math.random()-.5)*.5);
+    n.playbackRate.value=.92+Math.random()*.16;
+    var g=ctx.createGain(); g.gain.value=0; g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(v,t+.018);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.085);
+    n.connect(g); g.connect(shakerBus);
     n.start(t,Math.random()*.5); n.stop(t+.12);
+    cleanup(n,[g]);
   }
   function lead(m,t,v,dur){
     if(profile.lead==="box") box(m,t,v);
-    else if(profile.lead==="bell"){ bell(m,t,v); piano(m-12,t,v*.5,dur); }
-    else if(profile.lead==="strings") strings(m,t,v,dur,true);
+    else if(profile.lead==="bell"){ bell(m,t,v); piano(m-12,t,v*.38,dur); }
+    else if(profile.lead==="strings")
+      strings(m,t,v,dur,true,makeLfo(t,dur,8));
     else if(profile.lead==="harp") pluck(m,t,v,"harp");
     else if(profile.lead==="guitar") pluck(m,t,v,"guitar");
     else if(profile.lead==="uke") pluck(m,t,v,"uke");
     else piano(m,t,v,dur);
   }
-  function strum(chord,t,v,kind,up){
-    var notes=chord.slice();
-    if(up) notes.reverse();
-    notes.forEach(function(m,i){
-      pluck(m+12,human(t+i*.014,.004),vel(v*(i===0?1:.82)),kind);
-    });
-  }
-  function scheduleBar(b,t0){
+  /* Build one bar as a list of timed events; the scheduler then
+     creates the actual nodes spread out over the bar instead of
+     in one burst on the main thread. */
+  function buildBar(b,t0,events){
     var beat=60/profile.bpm, barDur=beat*profile.beats;
     var nChords=profile.chords.length;
     var chord=profile.chords[b%nChords];
     var bass=profile.bass[b%profile.bass.length];
     var loopIdx=Math.floor(b/nChords), barInLoop=b%nChords;
     /* phrase arc: the loop breathes instead of repeating flat */
-    var dyn=.86+.24*Math.sin(Math.PI*(barInLoop+.5)/nChords);
+    var dyn=.88+.2*Math.sin(Math.PI*(barInLoop+.5)/nChords);
     var swing=profile.swing||0;
     function eighth(i){ return t0+i*beat/2+(i%2?swing*beat/2:0); }
+    function at(t,fn){ events.push({t:t,f:fn}); }
     /* --- bass --- */
     if(profile.accomp==="jazz"){
-      var walk=[bass,bass+((chord[1]-chord[0]+12)%12),bass+7,bass+11];
-      walk.forEach(function(m,i){
-        bassNote(m,human(t0+i*beat,.007),vel(.62*dyn),beat*.92);
+      /* walking bass on chord tones: root, third, fifth, seventh */
+      var third=(chord[1]-chord[0]+12)%12, fifth=(chord[2]-chord[0]+12)%12,
+          seventh=(chord[3]-chord[0]+12)%12;
+      [bass,bass+third,bass+fifth,bass+seventh].forEach(function(m,i){
+        var tt=human(t0+i*beat,.005), vv=vel(.64*dyn);
+        at(tt,function(){ bassNote(m,tt,vv,beat*1.04); });
       });
     } else if(profile.accomp==="bolero"){
-      bassNote(bass,human(t0,.006),vel(.95*dyn),beat*1.4);
-      bassNote(bass+7,human(t0+beat*2,.007),vel(.7*dyn),beat);
-      bassNote(bass+12,human(t0+beat*3.5,.007),vel(.45*dyn),beat*.5);
+      var b1=human(t0,.005), v1=vel(.88*dyn);
+      at(b1,function(){ bassNote(bass,b1,v1,beat*1.9); });
+      var b2=human(t0+beat*2,.005), v2=vel(.64*dyn);
+      at(b2,function(){ bassNote(bass+7,b2,v2,beat*1.4); });
+      var b3=human(t0+beat*3.5,.005), v3=vel(.42*dyn);
+      at(b3,function(){ bassNote(bass+12,b3,v3,beat*.9); });
     } else {
-      bassNote(bass,human(t0,.006),vel(.95*dyn),barDur*.95);
-      if(profile.shaker&&profile.beats===4)
-        bassNote(bass+12,human(t0+beat*2.5,.008),vel(.4*dyn),beat);
-      if((profile.accomp==="finger"||profile.accomp==="uke")&&profile.beats===4)
-        bassNote(bass+7,human(t0+beat*2,.008),vel(.55*dyn),beat*1.2);
+      var bb=human(t0,.005), vb=vel(.88*dyn);
+      at(bb,function(){ bassNote(bass,bb,vb,barDur*1.04); });
+      if(profile.shaker&&profile.beats===4){
+        var bx=human(t0+beat*2.5,.006), vx=vel(.36*dyn);
+        at(bx,function(){ bassNote(bass+12,bx,vx,beat); });
+      }
+      if((profile.accomp==="finger"||profile.accomp==="uke")&&profile.beats===4){
+        var bf=human(t0+beat*2,.006), vf=vel(.5*dyn);
+        at(bf,function(){ bassNote(bass+7,bf,vf,beat*1.2); });
+      }
     }
     /* --- accompaniment --- */
     if(profile.accomp==="pad"||profile.accomp==="cinematic"){
-      chord.forEach(function(m){ strings(m,t0,vel(.8*dyn),barDur+.15); });
-      piano(chord[0]-12,t0,vel(.35*dyn),barDur);
+      at(t0,function(){
+        var lfo=makeLfo(t0,barDur+.15,5);
+        chord.forEach(function(m){ strings(m,t0,vel(.58*dyn),barDur+.15,false,lfo); });
+        piano(chord[0]-12,t0,vel(.24*dyn),barDur);
+      });
       if(profile.accomp==="cinematic"){
         [0,1.5,3].forEach(function(off,i){
-          piano(chord[(i+2)%chord.length]+12,human(t0+off*beat,.012),vel(.3*dyn),beat*1.6);
+          var tt=human(t0+off*beat,.008), vv=vel(.2*dyn),
+              mm=chord[(i+2)%chord.length]+12;
+          at(tt,function(){ piano(mm,tt,vv,beat*1.6); });
         });
       }
     } else if(profile.accomp==="waltz"){
       chord.slice(0,3).forEach(function(m){
-        piano(m,human(t0+beat,.008),vel(.4*dyn),beat);
-        piano(m,human(t0+beat*2,.008),vel(.34*dyn),beat);
+        var t1=human(t0+beat,.006), v1=vel(.34*dyn);
+        at(t1,function(){ piano(m,t1,v1,beat); });
+        var t2=human(t0+beat*2,.006), v2=vel(.29*dyn);
+        at(t2,function(){ piano(m,t2,v2,beat); });
       });
-      strings(chord[3],t0,vel(.45*dyn),barDur);
+      at(t0,function(){
+        var lfo=makeLfo(t0,barDur,5);
+        strings(chord[3],t0,vel(.42*dyn),barDur,false,lfo);
+        strings(chord[2],t0,vel(.3*dyn),barDur,false,lfo);
+      });
     } else if(profile.accomp==="nocturne"){
       var patN=[0,2,1,3,2,1,2,3], stepsN=profile.beats*2;
       for(var iN=0;iN<stepsN;iN++){
-        if(loopIdx>0&&((b*31+iN*17)%11)===0) continue; /* a breath */
-        piano(chord[patN[iN%patN.length]%chord.length],
-          human(eighth(iN),.011),vel((iN%2?.3:.42)*dyn),beat*1.7);
+        if(loopIdx>0&&iN<stepsN-2&&((b*31+iN*17)%11)===0) continue; /* a breath */
+        (function(i){
+          var tt=human(eighth(i),.007), vv=vel((i%2?.21:.3)*dyn),
+              mm=chord[patN[i%patN.length]%chord.length];
+          at(tt,function(){ piano(mm,tt,vv,beat*1.7); });
+        })(iN);
       }
-      strings(chord[0],t0,vel(.38*dyn),barDur);
+      at(t0,function(){
+        strings(chord[0],t0,vel(.34*dyn),barDur,false,makeLfo(t0,barDur,5));
+      });
     } else if(profile.accomp==="harp"){
       var patH=[0,1,2,3,2,1,2,3], stepsH=profile.beats*2;
       for(var iH=0;iH<stepsH;iH++){
-        var mH=chord[patH[iH%patH.length]%chord.length]+(iH>=4?12:0);
-        pluck(mH,human(eighth(iH),.009),vel((iH%2?.32:.44)*dyn),"harp");
+        (function(i){
+          var tt=human(eighth(i),.006), vv=vel((i%2?.27:.37)*dyn),
+              mm=chord[patH[i%patH.length]%chord.length]+(i>=4?12:0);
+          at(tt,function(){ pluck(mm,tt,vv,"harp"); });
+        })(iH);
       }
-      if(barInLoop%2===0){ /* soft glissando into the bar */
-        for(var gI=0;gI<6;gI++)
-          pluck(chord[gI%chord.length]+12+Math.floor(gI/chord.length)*12,
-            t0+gI*.045,vel(.2*dyn),"harp");
+      if(barInLoop===0){ /* one soft glissando opening the loop */
+        for(var gI=0;gI<chord.length;gI++){
+          (function(i){
+            var tt=t0+i*.055, vv=vel(.13*dyn), mm=chord[i]+12;
+            at(tt,function(){ pluck(mm,tt,vv,"harp"); });
+          })(gI);
+        }
       }
     } else if(profile.accomp==="finger"){
       var patF=[0,2,1,2,0,2,1,3], stepsF=profile.beats*2;
       for(var iF=0;iF<stepsF;iF++){
-        if(loopIdx>0&&((b*29+iF*13)%13)===0) continue;
-        pluck(chord[patF[iF%patF.length]%chord.length]+(iF%4===2?12:0),
-          human(eighth(iF),.009),vel((iF%2?.34:.46)*dyn),"guitar");
+        if(loopIdx>0&&iF<stepsF-2&&((b*29+iF*13)%13)===0) continue;
+        (function(i){
+          var tt=human(eighth(i),.006), vv=vel((i%2?.26:.35)*dyn),
+              mm=chord[patF[i%patF.length]%chord.length]+(i%4===2?12:0);
+          at(tt,function(){ pluck(mm,tt,vv,"guitar"); });
+        })(iF);
       }
     } else if(profile.accomp==="bolero"){
       /* syncopated requinto-style chord hits over a soft arpeggio */
       [1,2.5,3.5].forEach(function(off){
-        strum(chord.slice(0,3),t0+off*beat,.34*dyn,"guitar",off>2);
+        var tt=t0+off*beat, notes=chord.slice(0,3);
+        if(off>2) notes.reverse();
+        notes.forEach(function(m,i){
+          var st=human(tt+i*.014,.003), vv=vel(.3*dyn*(i===0?1:.82)), mm=m+12;
+          at(st,function(){ pluck(mm,st,vv,"guitar"); });
+        });
       });
       var patB=[0,1,2,1,0,1,2,1];
-      for(var iB=0;iB<8;iB++)
-        pluck(chord[patB[iB]%chord.length],human(eighth(iB),.008),vel(.2*dyn),"guitar");
+      for(var iB=0;iB<8;iB++){
+        (function(i){
+          var tt=human(eighth(i),.005), vv=vel(.23*dyn),
+              mm=chord[patB[i]%chord.length];
+          at(tt,function(){ pluck(mm,tt,vv,"guitar"); });
+        })(iB);
+      }
     } else if(profile.accomp==="jazz"){
       [1,3.5].forEach(function(off,oi){
         chord.slice(1).forEach(function(m){
-          piano(m,human(t0+off*beat,.01),vel((oi?.34:.42)*dyn),beat*.8);
+          var tt=human(t0+off*beat,.007), vv=vel((oi?.3:.36)*dyn);
+          at(tt,function(){ piano(m,tt,vv,beat*.8); });
         });
       });
-      if(loopIdx>0) piano(chord[3]+12,human(t0+2.5*beat,.012),vel(.26*dyn),beat);
+      {
+        var tj=human(t0+2.5*beat,.008), vj=vel(.2*dyn), mj=chord[3]+12;
+        at(tj,function(){ piano(mj,tj,vj,beat); });
+      }
     } else if(profile.accomp==="uke"){
-      for(var iU=0;iU<8;iU++)
-        strum(chord.slice(0,3),eighth(iU),(iU%2?.3:.42)*dyn,"uke",iU%2===1);
+      /* down-down-up-up-down-up strumming with rests, not a
+         machine-gun strum on every eighth */
+      var patU=[1,0,.72,.92,0,.72,.92,.6];
+      for(var iU=0;iU<8;iU++){
+        if(!patU[iU]) continue;
+        (function(i){
+          var tt=eighth(i), notes=chord.slice(0,3);
+          if(i%2===1) notes.reverse();
+          notes.forEach(function(m,k){
+            var st=human(tt+k*.013,.003),
+                vv=vel(.34*dyn*patU[i]*(k===0?1:.82)), mm=m+12;
+            at(st,function(){ pluck(mm,st,vv,"uke"); });
+          });
+        })(iU);
+      }
     } else { /* arp / pluck eighth-note pattern, rotated each loop */
       var pats=[[0,1,2,3,2,1,2,3],[0,2,1,3,2,3,1,2],[0,1,3,2,1,2,3,2]];
       var pat=pats[(barInLoop+loopIdx)%pats.length], steps=profile.beats*2;
       for(var i=0;i<steps;i++){
-        if(loopIdx>0&&((b*37+i*17)%11)===0) continue; /* a breath */
-        var m=chord[pat[i%pat.length]%chord.length];
-        var tt=human(eighth(i),.009), vv=vel((i%2?.34:.46)*dyn);
-        if(profile.accomp==="pluck") pluck(m,tt,vv,"guitar");
-        else piano(m,tt,vv,beat*1.4);
+        if(loopIdx>0&&i<steps-2&&((b*37+i*17)%11)===0) continue; /* a breath */
+        (function(i){
+          var tt=human(eighth(i),.006),
+              mm=chord[pat[i%pat.length]%chord.length];
+          if(profile.accomp==="pluck"){
+            var vv=vel((i%2?.28:.38)*dyn);
+            at(tt,function(){ pluck(mm,tt,vv,"guitar"); });
+          } else {
+            var vp=vel((i%2?.27:.36)*dyn);
+            at(tt,function(){ piano(mm,tt,vp,beat*1.4); });
+          }
+        })(i);
       }
-      if(profile.accomp==="arp") strings(chord[0],t0,vel(.4*dyn),barDur);
+      if(profile.accomp==="arp"){
+        at(t0,function(){
+          strings(chord[0],t0,vel(.34*dyn),barDur,false,makeLfo(t0,barDur,5));
+        });
+      }
     }
     if(profile.shaker){
       var n2=profile.beats*2;
-      for(var s2=0;s2<n2;s2++)
-        shaker(human(eighth(s2),.006),vel((s2%2?.05:.028)*dyn)*(profile.shaker===2?.8:1));
+      for(var s2=0;s2<n2;s2++){
+        (function(i){
+          var tt=human(eighth(i),.004),
+              vv=vel((i%2?.034:.02)*dyn)*(profile.shaker===2?.8:1);
+          at(tt,function(){ shaker(tt,vv); });
+        })(s2);
+      }
     }
     /* melody lives on an absolute beat grid across the whole loop */
     var loopBeats=profile.beats*nChords;
@@ -3998,20 +4170,39 @@ function createMusic(profile,mp3,opts){
       var off=note[1]%loopBeats;
       if(off>=barStartBeat&&off<barStartBeat+profile.beats){
         var tt=t0+(off-barStartBeat)*beat;
-        var mt=human(tt,profile.human||.014);
-        lead(note[0],mt,vel(.95*dyn),note[2]*beat);
+        var mt=human(tt,profile.human||.008);
+        var mv=vel(.95*dyn), md=note[2]*beat, mm=note[0];
+        at(mt,function(){ lead(mm,mt,mv,md); });
         /* second time around, long notes gain a soft octave below */
-        if(loopIdx%2===1&&note[2]>=1.5&&profile.lead!=="box"&&profile.lead!=="bell")
-          lead(note[0]-12,mt,vel(.34*dyn),note[2]*beat);
+        if(loopIdx%2===1&&note[2]>=1.5&&profile.lead!=="box"&&profile.lead!=="bell"){
+          var ov=vel(.26*dyn);
+          at(mt,function(){ lead(mm-12,mt,ov,md); });
+        }
       }
     });
   }
   function scheduler(){
-    if(!playing) return;
+    if(!playing||!ctx) return;
+    var now=ctx.currentTime;
     var barDur=60/profile.bpm*profile.beats;
-    while(nextTime<ctx.currentTime+.5){
-      scheduleBar(bar,nextTime);
-      bar++; nextTime+=barDur;
+    /* After a stall longer than the lookahead (tab switch, heavy
+       animation), resync the grid to now instead of firing the
+       missed notes late in a stuttering bunch. */
+    if(nextBarTime<now-.05&&queue.length&&queue[0].t<now-.05){
+      queue=[];
+      while(nextBarTime+barDur<now){ bar++; nextBarTime+=barDur; }
+      if(nextBarTime<now+.06) nextBarTime=now+.06;
+    }
+    while(nextBarTime<now+LOOKAHEAD+barDur){
+      var events=[];
+      buildBar(bar,nextBarTime,events);
+      events.sort(function(a,b2){ return a.t-b2.t; });
+      for(var i=0;i<events.length;i++) queue.push(events[i]);
+      bar++; nextBarTime+=barDur;
+    }
+    while(queue.length&&queue[0].t<now+LOOKAHEAD){
+      var ev=queue.shift();
+      if(ev.t>=now-.04) ev.f(); /* never fire a note in the past */
     }
   }
   return {
@@ -4033,34 +4224,45 @@ function createMusic(profile,mp3,opts){
       if(playing) return;
       if(!ctx&&!build()) return;
       if(ctx.state==="suspended"){ var rq3=ctx.resume(); if(rq3&&rq3.catch) rq3.catch(function(){}); }
-      playing=true; bar=0;
-      nextTime=ctx.currentTime+.08;
+      playing=true; bar=0; queue=[];
+      newGeneration();
+      nextBarTime=ctx.currentTime+.06;
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(vol,ctx.currentTime,.5);
-      scheduler(); timer=setInterval(scheduler,110);
+      master.gain.setValueAtTime(master.gain.value,ctx.currentTime);
+      master.gain.linearRampToValueAtTime(vol,ctx.currentTime+.3);
+      scheduler();
+      if(timer) clearInterval(timer);
+      timer=setInterval(scheduler,45);
     },
     stop:function(){
       if(!playing) return; playing=false;
-      if(timer) clearInterval(timer);
+      if(timer){ clearInterval(timer); timer=null; }
+      queue=[];
       if(ctx&&master){
         master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setTargetAtTime(0,ctx.currentTime,.16);
-        var c=ctx; setTimeout(function(){
+        master.gain.setValueAtTime(master.gain.value,ctx.currentTime);
+        master.gain.linearRampToValueAtTime(0,ctx.currentTime+.35);
+        var c=ctx;
+        setTimeout(function(){
           if(!playing&&c.state!=="closed"){
+            killGeneration();
             try{ var q=c.suspend(); if(q&&q.catch) q.catch(function(){}); }catch(e){}
           }
-        },650);
+        },550);
       }
     },
-    audible:function(){ return !!(ctx&&ctx.state==="running"); },
+    audible:function(){ return !!(playing&&ctx&&ctx.state==="running"); },
     dispose:function(){
       playing=false;
       if(timer){ clearInterval(timer); timer=null; }
+      queue=[];
+      killGeneration();
       if(ctx&&ctx.close){ var c=ctx; ctx=null; master=null; compNode=null; streamDest=null;
         try{ var q=c.close(); if(q&&q.catch) q.catch(function(){}); }catch(e){} }
     }
   };
 }
+
 var customMp3={data:"",name:""}; /* per theme draft; autosaved in IndexedDB when it fits */
 var personalPhoto={data:"",name:"",shape:"arch",pos:50,zoom:1}; /* same: per theme draft, autosaved when it fits */
 var music = createMusic(MUSIC_PROFILES.elegant);
@@ -4077,11 +4279,15 @@ function musicChoice(){
   return {profile:MUSIC_PROFILES[id]||MUSIC_PROFILES.elegant,mp3:null};
 }
 function refreshMusic(){
-  var was=music.playing;
-  if(was) music.stop();
+  var was=music.playing, old=music;
+  if(was) old.stop();
   var c=musicChoice();
   music=createMusic(c.profile,c.mp3,{onError:onMusicError});
   if(was) music.start();
+  /* close the old AudioContext once its fade-out ends: leaving
+     one behind per track/theme change exhausts the browser's
+     context limit and later tracks stutter or go silent */
+  setTimeout(function(){ old.dispose(); },700);
 }
 
 /* ================= Preview rendering ================= */
@@ -4108,10 +4314,17 @@ function renderScreen(keepOpen){
     + '<div class="env layout-'+st.layout+photoCls+chosenCls+(envelopeOpen?" open":"")+'" id="env" style="'+vars+'">'+envelopeHTML(st.photo,pfArg)+'</div>'
     + '<button type="button" class="musicfab'+(envelopeOpen?" show":"")+'" id="musicFab" style="'+vars+'" aria-label="'+esc(t("musicAria"))+'" aria-pressed="'+(music.playing?"true":"false")+'">'+(music.playing?"❚❚":"♪")+'</button>';
   var inv=document.getElementById("invScroll");
-  observer=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add("in"); });
-  },{root:inv,threshold:0.12});
-  inv.querySelectorAll(".rv").forEach(function(el){ observer.observe(el); });
+  /* Reveal-on-scroll must never leave a section invisible: observe
+     with a low threshold, and if IntersectionObserver is missing
+     (old in-app browsers) show everything at once. */
+  if(window.IntersectionObserver){
+    observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add("in"); });
+    },{root:inv,threshold:0.04,rootMargin:"0px 0px 14% 0px"});
+    inv.querySelectorAll(".rv").forEach(function(el){ observer.observe(el); });
+  } else {
+    inv.querySelectorAll(".rv").forEach(function(el){ el.classList.add("in"); });
+  }
   function tick(){
     var diff=targetDate()-new Date(); if(!(diff>0)) diff=0;
     var v={d:Math.floor(diff/864e5),h:Math.floor(diff/36e5)%24,m:Math.floor(diff/6e4)%60,s:Math.floor(diff/1e3)%60};
@@ -4123,6 +4336,15 @@ function renderScreen(keepOpen){
   if(typeof updateLinkPreview==="function") updateLinkPreview();
   var seal=document.getElementById("sealBtn");
   if(seal) seal.addEventListener("click",openEnvelope);
+  /* The whole envelope opens on tap, not just the seal — except
+     the photo frame in the editor, which opens the photo picker. */
+  var envEl=document.getElementById("env");
+  if(envEl) envEl.addEventListener("click",function(e){
+    if(!document.body.classList.contains("guest")&&e.target&&e.target.closest
+      &&e.target.closest(".personal-frame.empty,.personal-frame.default.hint"))
+      return;
+    openEnvelope();
+  });
   if(typeof updateFontPreviews==="function") updateFontPreviews();
   var fab=document.getElementById("musicFab");
   if(fab) fab.addEventListener("click",toggleMusic);
@@ -4153,6 +4375,10 @@ if(window.ResizeObserver) new ResizeObserver(refitSoon).observe(screenEl);
 function openEnvelope(){
   var env=document.getElementById("env"); if(!env||envelopeOpen) return;
   envelopeOpen=true; env.classList.add("open");
+  /* the cover is revealed with the opening, never left blank */
+  document.querySelectorAll("#invScroll .hero .rv").forEach(function(el){
+    el.classList.add("in");
+  });
   var fab=document.getElementById("musicFab"); if(fab) fab.classList.add("show");
   if(!videoRecording){
     music.start();
@@ -4487,8 +4713,8 @@ function buildMusicUI(){
 document.getElementById("f-musicStyle").addEventListener("change",function(e){
   state.musicStyle=e.target.value; refreshMusic(); buildMusicUI(); scheduleAutosave();
   if(!videoRecording&&state.musicStyle!=="none"){
-    if(music.playing) music.stop();
-    music.start(); syncMusicBtn();
+    if(!music.playing) music.start();
+    syncMusicBtn();
     if(!music.playing) toast(t("audioFail"));
   } else syncMusicBtn();
 });
@@ -4567,6 +4793,100 @@ document.getElementById("mp3PreviewBtn").addEventListener("click",function(){
    fallback. Self-hosted stays first choice; Google is only the
    rescue, and the permanent HTML still embeds the letter itself. */
 var fontLoadTried={}, googleFontsInjected=false;
+/* The published page rewrites every CSS url(assets/…) into a 1px GIF
+   placeholder carrying the real path in its #hatch= fragment. For a
+   background image that is harmless, but inside @font-face it leaves
+   the browser trying to read a GIF as a woff2, so EVERY letter —
+   handwritten ones most visibly — fell back to the same generic
+   system font in the published editor, even though the same page
+   looked right served plainly (GitHub, disk). Recover the real path
+   from the fragment and register those faces through the FontFace
+   API instead, fetching the woff2 file itself — the same relative
+   path the template photos already load from. */
+var fontFaceRules=null, jsFontFaces={};
+function normalizeFontSrc(src){
+  src=String(src||"").replace(/^['"]|['"]$/g,"");
+  var h=src.indexOf("#hatch=");
+  if(h>-1){
+    try{ return decodeURIComponent(src.slice(h+7)); }
+    catch(e){ return src.slice(h+7); }
+  }
+  return src;
+}
+function parseFontFaceRules(){
+  if(fontFaceRules) return fontFaceRules;
+  var el=document.getElementById("fontFaces"), out=[];
+  if(el){
+    var m, re=/@font-face\s*\{([^}]+)\}/g;
+    var decl=function(body,name){
+      var mm=body.match(new RegExp(name+"\\s*:\\s*([^;]+);"));
+      return mm?mm[1].trim():"";
+    };
+    while((m=re.exec(el.textContent))){
+      var body=m[1];
+      var raw=(body.match(/url\(([^)]+)\)/)||[])[1]||"";
+      out.push({
+        family:decl(body,"font-family").replace(/^['"]|['"]$/g,""),
+        style:decl(body,"font-style")||"normal",
+        weight:decl(body,"font-weight")||"400",
+        range:decl(body,"unicode-range"),
+        rawSrc:raw, src:normalizeFontSrc(raw)
+      });
+    }
+  }
+  fontFaceRules=out;
+  return out;
+}
+function registerFontsViaJS(families){
+  if(!(window.FontFace&&document.fonts&&document.fonts.add))
+    return Promise.resolve(false);
+  var todo=parseFontFaceRules().filter(function(r){
+    if(families.indexOf(r.family)<0) return false;
+    /* Embedded data URIs (single-file package) already work through
+       the stylesheet; only file paths need registering here. */
+    if(!r.src||r.src.indexOf("data:")===0) return false;
+    var key=r.family+"|"+r.style+"|"+r.weight+"|"+r.src;
+    if(jsFontFaces[key]) return false;
+    jsFontFaces[key]=1;
+    return true;
+  });
+  if(!todo.length) return Promise.resolve(false);
+  /* Drop the broken stylesheet rules before registering their
+     replacements: left in place, a placeholder face with identical
+     descriptors could be the one font matching picks, and the
+     letter would stay generic despite the real file having loaded.
+     The parsed rules are cached, so exports still see every face,
+     and each theme registers its families as it is opened. */
+  if(todo.some(function(r){ return r.rawSrc.indexOf("#hatch=")>-1; })){
+    var ffEl=document.getElementById("fontFaces");
+    if(ffEl&&ffEl.parentNode) ffEl.parentNode.removeChild(ffEl);
+  }
+  var loads=Promise.all(todo.map(function(r){
+    var desc={style:r.style,weight:r.weight};
+    if(r.range) desc.unicodeRange=r.range;
+    var viaUrl=function(){
+      return new FontFace(r.family,
+        "url('"+r.src.replace(/'/g,"%27")+"') format('woff2')",desc).load();
+    };
+    var load=window.fetch
+      ? fetch(r.src).then(function(resp){
+          if(!resp.ok) throw new Error(resp.status);
+          return resp.arrayBuffer();
+        }).then(function(buf){
+          return new FontFace(r.family,buf,desc).load();
+        }).catch(viaUrl)
+      : viaUrl();
+    return load.then(function(ff){
+      document.fonts.add(ff); return true;
+    },function(){ return false; });
+  }));
+  /* Never let a slow font file hold the picker hostage: faces that
+     arrive after the timeout still swap in when they land. */
+  var timeout=new Promise(function(res){
+    setTimeout(function(){ res(true); },6000);
+  });
+  return Promise.race([loads,timeout]).then(function(){ return true; });
+}
 function injectGoogleFonts(){
   if(googleFontsInjected) return;
   /* The single-file package opened from disk carries every font
@@ -4582,9 +4902,12 @@ function injectGoogleFonts(){
 }
 function ensureFontsLoaded(fontSets){
   if(!(document.fonts&&document.fonts.load)) return;
-  var specs={}, sample=plainNames()+" ÁÉÍÓÚÜÑáéíóúüñ0123456789&";
+  var specs={}, families={}, sample=plainNames()+" ÁÉÍÓÚÜÑáéíóúüñ0123456789&";
   fontSets.forEach(function(f){
     if(!f) return;
+    [f.script,f.display,f.sans].forEach(function(stack){
+      families[firstFamily(stack)]=1;
+    });
     specs[(f.italic?"italic ":"")+(f.weight||400)+' 40px "'+firstFamily(f.script)+'"']=1;
     specs['600 40px "'+firstFamily(f.display)+'"']=1;
     specs['500 30px "'+firstFamily(f.sans)+'"']=1;
@@ -4592,17 +4915,38 @@ function ensureFontsLoaded(fontSets){
   var todo=Object.keys(specs).filter(function(s){ return !fontLoadTried[s]; });
   if(!todo.length) return;
   todo.forEach(function(s){ fontLoadTried[s]=1; });
-  var loads=Promise.all(todo.map(function(s){
-    return document.fonts.load(s,sample).then(function(faces){
-      return !!(faces&&faces.length);
-    },function(){ return false; });
-  })).then(function(results){
-    return results.every(function(ok){ return ok; });
+  var fams=Object.keys(families);
+  /* Stylesheet faces whose src was rewritten to the placeholder can
+     never load as written: register the real files first instead of
+     waiting for the failure, so the handwritten previews appear in
+     their own letter right away. */
+  var brokenCss=parseFontFaceRules().some(function(r){
+    return families[r.family]&&r.rawSrc.indexOf("#hatch=")>-1;
   });
-  var timeout=new Promise(function(res){
-    setTimeout(function(){ res(false); },4000);
-  });
-  Promise.race([loads,timeout]).then(function(ok){
+  function verify(){
+    var loads=Promise.all(todo.map(function(s){
+      return document.fonts.load(s,sample).then(function(faces){
+        return !!(faces&&faces.length);
+      },function(){ return false; });
+    })).then(function(results){
+      return results.every(function(ok){ return ok; });
+    });
+    var timeout=new Promise(function(res){
+      setTimeout(function(){ res(false); },4000);
+    });
+    return Promise.race([loads,timeout]);
+  }
+  var first=brokenCss
+    ? registerFontsViaJS(fams).then(verify)
+    : verify();
+  first.then(function(ok){
+    if(ok||brokenCss) return ok;
+    /* Plain serving but a face still did not arrive: try registering
+       the self-hosted files directly before reaching for Google. */
+    return registerFontsViaJS(fams).then(function(did){
+      return did?verify():false;
+    });
+  }).then(function(ok){
     if(!ok&&!googleFontsInjected){
       injectGoogleFonts();
       ensureFontsLoaded(fontSets);
@@ -4635,11 +4979,30 @@ function buildFontUI(){
     if(!seenFam[firstFamily(lf.script)])
       cards.push({id:state.fontChoice,f:lf,label:lf[state.lang]});
   }
+  /* Handwritten first: the four manuscritas sit right after the
+     template's predefined letter, each carrying its badge, so they
+     are impossible to miss among the serif/deco/sans options. */
+  var HANDWRITTEN={"Great Vibes":1,"Dancing Script":1,"Caveat":1,
+    "Mountains of Christmas":1,"Allura":1,"Alex Brush":1,"Parisienne":1,
+    "Pinyon Script":1,"Tangerine":1,"Italianno":1,"Bilbo Swash Caps":1,
+    "Sacramento":1,"Satisfy":1,"Pacifico":1,"Lobster":1,
+    "Shadows Into Light":1,"Patrick Hand":1,"Gaegu":1,"Amatic SC":1,
+    "Gochi Hand":1,"Kalam":1,"Permanent Marker":1,"Berkshire Swash":1};
+  cards.forEach(function(c,i){
+    c.hand=!!HANDWRITTEN[firstFamily(c.f.script)]; c.ord=i;
+  });
+  cards.sort(function(a,b){
+    if(a.id==="auto") return -1;
+    if(b.id==="auto") return 1;
+    if(a.hand!==b.hand) return a.hand?-1:1;
+    return a.ord-b.ord;
+  });
   cards.forEach(function(c){
     var b=document.createElement("button"); b.type="button"; b.className="fontcard";
     b.setAttribute("aria-pressed",state.fontChoice===c.id?"true":"false");
-    b.innerHTML='<span class="fp"></span><span class="fl">'
-      +esc(c.label)+" · "+esc(c.f.name)+"</span>";
+    b.innerHTML='<span class="fp"></span>'
+      +(c.hand?'<span class="fh">'+esc(t("fontHand"))+"</span>":"")
+      +'<span class="fl">'+esc(c.label)+" · "+esc(c.f.name)+"</span>";
     var fp=b.querySelector(".fp");
     fp.textContent=plainNames();
     fp.style.fontFamily=c.f.script;
@@ -5066,24 +5429,12 @@ function embeddedFontCSS(){
      editor was opened from disk. */
   if(!inlineFaces||inlineFaces.textContent.indexOf("@font-face")<0)
     return Promise.reject(new Error("no inline @font-face rules"));
-  var cssPromise=Promise.resolve(inlineFaces.textContent);
-  return cssPromise.then(function(css){
-    var faces=[], m, re=/@font-face\s*\{([^}]+)\}/g;
-    function decl(body,name){
-      var mm=body.match(new RegExp(name+"\\s*:\\s*([^;]+);"));
-      return mm?mm[1].trim():"";
-    }
-    while((m=re.exec(css))){
-      var body=m[1];
-      var src=(body.match(/url\(([^)]+)\)/)||[])[1]||"";
-      faces.push({
-        family:decl(body,"font-family").replace(/^['"]|['"]$/g,""),
-        style:decl(body,"font-style")||"normal",
-        weight:decl(body,"font-weight")||"400",
-        range:decl(body,"unicode-range"),
-        src:src.replace(/^['"]|['"]$/g,"")
-      });
-    }
+  /* Parsed once and shared with the on-screen loader; src is the
+     real font path even where the published page rewrote the
+     stylesheet url into its placeholder form, so the export embeds
+     the letter itself and not that placeholder. */
+  return Promise.resolve().then(function(){
+    var faces=parseFontFaceRules();
     if(!faces.length) throw new Error("no @font-face rules");
     function weightBounds(desc){
       var parts=desc.split(/\s+/).map(Number).filter(function(n){return n>0;});
@@ -5201,9 +5552,11 @@ function buildStandaloneHTML(photoData,fontCSS){
     '  +(opened?"":"<div class=\\"env layout-"+LAYOUT+PCLASS+FCLASS+"\\" id=\\"env\\" style=\\""+VARS+"\\">"+b.env.split("__PHOTO__").join(W).split("__PERSONAL__").join(P)+"</div>")',
     '  +"<button type=\\"button\\" class=\\"musicfab"+(opened?" show":"")+"\\" id=\\"fab\\" style=\\""+VARS+"\\" aria-label=\\""+(lang==="es"?"Música":"Music")+"\\" aria-pressed=\\""+(music.playing?"true":"false")+"\\">"+(music.playing?"\\u275a\\u275a":"\\u266a")+"</button>";',
     ' var inv=document.getElementById("invScroll");',
-    ' var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{root:inv,threshold:.12});',
-    ' inv.querySelectorAll(".rv").forEach(function(el){io.observe(el)});',
+    ' if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("in")})},{root:inv,threshold:.04,rootMargin:"0px 0px 14% 0px"});',
+    ' inv.querySelectorAll(".rv").forEach(function(el){io.observe(el)});}',
+    ' else inv.querySelectorAll(".rv").forEach(function(el){el.classList.add("in")});',
     ' var seal=document.getElementById("sealBtn"); if(seal)seal.addEventListener("click",open);',
+    ' var envEl=document.getElementById("env"); if(envEl)envEl.addEventListener("click",open);',
     ' document.getElementById("fab").addEventListener("click",function(){',
     '   if(music.playing)music.stop();else music.start();',
     '   this.textContent=music.playing?"\\u275a\\u275a":"\\u266a";',
@@ -5242,7 +5595,7 @@ function buildStandaloneHTML(photoData,fontCSS){
           +'shows its chosen letter with no internet. -->'
           +'<style>'+fontCSS+'</style>'
         : GOOGLE_FONTS_FALLBACK)
-    +'<style>*{box-sizing:border-box}body{margin:0;background:#e9dfcd;display:flex;justify-content:center}'
+    +'<style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#e9dfcd;display:flex;justify-content:center;overflow:hidden}'
     +'#wrap{position:relative;width:min(480px,100vw);height:100dvh;overflow:hidden;box-shadow:0 0 60px rgba(80,60,30,.3)}'
     +'#langBtn{position:fixed;top:14px;left:14px;z-index:50;width:48px;height:48px;border-radius:50%;border:1px solid #b08d4f;'
     +'background:rgba(255,253,248,.92);color:#7c5f33;font-family:\''+firstFamily(curFontSet().sans)+'\',system-ui,sans-serif;font-weight:600;cursor:pointer}'
@@ -5305,10 +5658,18 @@ function loadCardFonts(){
   if(!(document.fonts&&document.fonts.load)) return Promise.resolve(false);
   var f=curFontSet();
   var specs=[
-    [canvasFont(f,100),plainNames()+" "+initials()],
-    ["600 46px "+f.displayCanvas,fmtDate(state.date)+" &"],
-    ["500 38px "+f.displayCanvas,state.cerVenue],
-    ["500 30px "+f.sansCanvas,tx("kicker")+" "+state.city+" "+state.milestone]
+    [canvasFont(f,100),plainNames()+" "+initials()+" "+tx("storyT")
+      +" "+tx("dressT")+" "+tx("giftT")+" "+t("rsvpT")],
+    ["600 46px "+f.displayCanvas,fmtDate(state.date)+" & "
+      +state["story_"+state.lang]+" "+state["dress_"+state.lang]
+      +" "+state["gift_"+state.lang]+" "+state.cerVenue+" "
+      +state.cerAddr+" "+state.recVenue+" "+state.recAddr
+      +" "+state.hashtag],
+    ["500 38px "+f.displayCanvas,state.cerVenue+" "+state.recVenue],
+    ["500 30px "+f.sansCanvas,tx("kicker")+" "+state.city+" "
+      +state.milestone+" "+t("youHave")+" "+t("tapOpen")+" "
+      +t("countdownT")+" "+t("viewMap")+" "+t("yesBtn")+" "+t("noBtn")
+      +" "+t("withLove")]
   ];
   var loads=Promise.all(specs.map(function(sp){
     return document.fonts.load(sp[0],sp[1]);
@@ -5592,27 +5953,638 @@ function makeCardCanvas(W,H){
       return {canvas:c,fontOk:results[2]!==false};
     });
 }
-function pdfFromCanvas(canvas){
-  var dataUrl=canvas.toDataURL("image/jpeg",0.92);
-  var b64=dataUrl.split(",")[1], bin=atob(b64);
-  var pw=612, ph=Math.round(612*canvas.height/canvas.width);
-  var objs=[];
+/* One full-screen scene (envelope, cover, countdown, story,
+   venues, schedule, details, RSVP, closing) rendered at any width,
+   so the JPG and PDF exports carry the COMPLETE invitation —
+   every section, not just the cover. */
+function renderSceneCanvas(scene,width){
+  var c=document.createElement("canvas");
+  c.width=width; c.height=Math.round(width*16/9);
+  var ctx=c.getContext("2d");
+  ctx.scale(width/720,width/720);
+  scene.draw(ctx,scene.hold||0,performance.now(),
+    scene.kind==="envelope"?0:null);
+  return c;
+}
+function makeSceneCanvases(width){
+  return Promise.all([loadPhoto(),loadPersonalPhoto(),loadCardFonts()])
+    .then(function(results){
+      var seq=buildVideoSequence();
+      return {canvases:seq.scenes.map(function(s){
+          return renderSceneCanvas(s,width);
+        }),
+        kinds:seq.scenes.map(function(s){ return s.kind; }),
+        fontOk:results[2]!==false};
+    });
+}
+/* Tall JPG: every section stacked in order, legible top to bottom. */
+function makeFullCardCanvas(width){
+  return makeSceneCanvases(width).then(function(r){
+    var sh=r.canvases[0].height;
+    var c=document.createElement("canvas");
+    c.width=width; c.height=sh*r.canvases.length;
+    var ctx=c.getContext("2d");
+    r.canvases.forEach(function(sc,i){ ctx.drawImage(sc,0,i*sh); });
+    return {canvas:c,fontOk:r.fontOk,scenes:r.canvases.length};
+  });
+}
+/* Multi-page PDF: one page per section of the invitation. */
+function pdfFromCanvases(canvases){
+  var pw=612, ph=1088, objs=[], kids=[];
+  canvases.forEach(function(canvas,i){
+    var pageObj=3+i*3, imgObj=4+i*3, contentObj=5+i*3;
+    kids.push(pageObj+" 0 R");
+    var bin=atob(canvas.toDataURL("image/jpeg",0.92).split(",")[1]);
+    objs[pageObj]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph
+      +"] /Resources << /XObject << /Im0 "+imgObj+" 0 R >> >> /Contents "
+      +contentObj+" 0 R >>";
+    objs[imgObj]="<< /Type /XObject /Subtype /Image /Width "+canvas.width
+      +" /Height "+canvas.height
+      +" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "
+      +bin.length+" >>\nstream\n"+bin+"\nendstream";
+    var content="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";
+    objs[contentObj]="<< /Length "+content.length+" >>\nstream\n"
+      +content+"\nendstream";
+  });
   objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
-  objs[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
-  objs[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>";
-  objs[4]="<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height
-    +" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bin.length+" >>\nstream\n"+bin+"\nendstream";
-  var content="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";
-  objs[5]="<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream";
+  objs[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "
+    +canvases.length+" >>";
+  var total=2+canvases.length*3;
   var out="%PDF-1.4\n", offsets=[0];
-  for(var i=1;i<=5;i++){ offsets[i]=out.length; out+=i+" 0 obj\n"+objs[i]+"\nendobj\n"; }
+  for(var i=1;i<=total;i++){
+    offsets[i]=out.length; out+=i+" 0 obj\n"+objs[i]+"\nendobj\n";
+  }
   var xref=out.length;
-  out+="xref\n0 6\n0000000000 65535 f \n";
-  for(var j=1;j<=5;j++){ out+=("0000000000"+offsets[j]).slice(-10)+" 00000 n \n"; }
-  out+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  out+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(var j=1;j<=total;j++){
+    out+=("0000000000"+offsets[j]).slice(-10)+" 00000 n \n";
+  }
+  out+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"
+    +xref+"\n%%EOF";
   var bytes=new Uint8Array(out.length);
   for(var k=0;k<out.length;k++) bytes[k]=out.charCodeAt(k)&0xff;
   return new Blob([bytes],{type:"application/pdf"});
+}
+/* ===== MP4 full-sequence scenes =====
+   The video walks the WHOLE invitation, not just the cover:
+   closed envelope with wax seal -> the envelope opens -> cover ->
+   countdown -> story -> venues with their map buttons -> schedule
+   -> dress code & gifts -> WhatsApp RSVP -> closing. It scrolls
+   smoothly from section to section and holds each one long enough
+   to read; empty sections are skipped and the total length lands
+   at 18-25 seconds depending on the sections present. */
+function vidEase(p){
+  p=Math.max(0,Math.min(1,p));
+  return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+}
+function vidWrap(ctx,text,maxW){
+  var lines=[];
+  String(text||"").split(/\n+/).forEach(function(para){
+    var words=para.trim().split(/\s+/).filter(Boolean), line="";
+    words.forEach(function(w){
+      var test=line?line+" "+w:w;
+      if(ctx.measureText(test).width>maxW&&line){ lines.push(line); line=w; }
+      else line=test;
+    });
+    if(line) lines.push(line);
+  });
+  return lines;
+}
+function vidFit(ctx,txt,maxW,size,makeFont){
+  ctx.font=makeFont(size);
+  var w=ctx.measureText(txt).width;
+  if(w>maxW&&w>0){ size*=maxW/w; ctx.font=makeFont(size); }
+  return size;
+}
+function vidCaps(ctx,txt,cx,y,size,color,f,maxW){
+  var s=String(txt||"").toUpperCase().split("").join("  ");
+  ctx.fillStyle=color;
+  vidFit(ctx,s,maxW||540,size,function(sz){return "500 "+sz+"px "+f.sansCanvas;});
+  ctx.fillText(s,cx,y);
+}
+function vidOrn(ctx,cx,y,accent){
+  ctx.save(); ctx.strokeStyle=accent; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(cx-86,y); ctx.lineTo(cx-14,y);
+  ctx.moveTo(cx+14,y); ctx.lineTo(cx+86,y); ctx.stroke();
+  ctx.translate(cx,y); ctx.rotate(Math.PI/4); ctx.fillStyle=accent;
+  ctx.fillRect(-5,-5,10,10); ctx.restore();
+}
+function vidScriptLines(ctx,txt,maxW,size,f){
+  var s=size; ctx.font=canvasFont(f,s);
+  while(ctx.measureText(txt).width>maxW&&s>size*0.66){
+    s*=0.94; ctx.font=canvasFont(f,s);
+  }
+  if(ctx.measureText(txt).width<=maxW)
+    return {lines:[txt],size:s,lh:s*1.15};
+  s=size*0.82; ctx.font=canvasFont(f,s);
+  var lines=vidWrap(ctx,txt,maxW);
+  while(lines.length>2&&s>30){
+    s*=0.92; ctx.font=canvasFont(f,s); lines=vidWrap(ctx,txt,maxW);
+  }
+  return {lines:lines,size:s,lh:s*1.15};
+}
+function vidDrawScript(ctx,sl,cx,y,color,f){
+  ctx.fillStyle=color; ctx.font=canvasFont(f,sl.size);
+  sl.lines.forEach(function(line,i){
+    ctx.fillText(line,cx,y+sl.size*0.85+i*sl.lh);
+  });
+  return sl.lines.length*sl.lh;
+}
+function vidBodyLines(ctx,txt,maxW,size,f,weight){
+  ctx.font=(weight||500)+" "+size+"px "+f.displayCanvas;
+  return {lines:vidWrap(ctx,txt,maxW),size:size,lh:size*1.42,weight:weight||500};
+}
+function vidDrawBody(ctx,bl,cx,y,color,f){
+  ctx.fillStyle=color;
+  ctx.font=bl.weight+" "+bl.size+"px "+f.displayCanvas;
+  bl.lines.forEach(function(line,i){
+    ctx.fillText(line,cx,y+bl.size*0.9+i*bl.lh);
+  });
+  return bl.lines.length*bl.lh;
+}
+function vidBg(ctx,W,H,st){
+  var g=ctx.createLinearGradient(0,0,W*.35,H);
+  g.addColorStop(0,mixHex(st.soft,st.bg,.35)); g.addColorStop(.45,st.bg);
+  g.addColorStop(1,mixHex(st.soft,st.bg,.55));
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  if(st.photo&&photoImg&&photoImgSrc===st.photo){
+    var sc=Math.max(W/photoImg.width,H/photoImg.height);
+    ctx.drawImage(photoImg,(W-photoImg.width*sc)/2,
+      (H-photoImg.height*sc)/2,photoImg.width*sc,photoImg.height*sc);
+    ctx.fillStyle=hexRgba(st.bg,0.16); ctx.fillRect(0,0,W,H);
+  } else {
+    if(st.pattern!=="none"){
+      var cols=[st.accent,"#d9b878",mixHex(st.accent,"#ffffff",.45),st.line],
+          seed=42;
+      function rnd(){ seed=(seed*1103515245+12345)%2147483648;
+        return seed/2147483648; }
+      for(var i=0;i<80;i++){
+        var x=rnd()*W, y=rnd()*H, r=3+rnd()*8;
+        ctx.save(); ctx.globalAlpha=0.18+rnd()*0.3;
+        ctx.fillStyle=cols[i%cols.length];
+        ctx.translate(x,y); ctx.rotate(rnd()*Math.PI);
+        ctx.beginPath();
+        if(st.pattern==="confetti") rr(ctx,-r,-r*0.45,r*2,r*0.9,r*0.35);
+        else if(st.pattern==="stars"){
+          for(var k=0;k<10;k++){
+            var ang=k*Math.PI/5-Math.PI/2, rad=k%2?r*0.45:r;
+            ctx[k?"lineTo":"moveTo"](Math.cos(ang)*rad,Math.sin(ang)*rad);
+          }
+          ctx.closePath(); ctx.shadowColor=cols[i%cols.length];
+          ctx.shadowBlur=10;
+        }
+        else if(st.pattern==="snow"){
+          ctx.fillStyle="#ffffff"; ctx.shadowColor="#ffffff";
+          ctx.shadowBlur=9; ctx.arc(0,0,r*0.62,0,Math.PI*2);
+        }
+        else if(st.pattern==="hearts"){
+          ctx.moveTo(0,r*0.95);
+          ctx.bezierCurveTo(-r*1.25,r*0.1,-r*0.72,-r*0.95,0,-r*0.32);
+          ctx.bezierCurveTo(r*0.72,-r*0.95,r*1.25,r*0.1,0,r*0.95);
+        }
+        else if(st.pattern==="leaves"&&ctx.ellipse)
+          ctx.ellipse(0,0,r*1.4,r*0.6,0,0,Math.PI*2);
+        else ctx.arc(0,0,r*0.7,0,Math.PI*2);
+        ctx.fill(); ctx.restore();
+      }
+    }
+    drawCardBg(ctx,W,H,st);
+  }
+  var vg=ctx.createRadialGradient(W/2,H*.44,Math.min(W,H)*.34,
+    W/2,H*.5,Math.max(W,H)*.72);
+  vg.addColorStop(0,"rgba(40,28,10,0)");
+  vg.addColorStop(1,"rgba(40,28,10,.20)");
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+}
+function vidPanel(ctx,W,H,st,ph){
+  var pw=W*0.86, px=(W-pw)/2, py=(H-ph)/2;
+  var radius=(st.layout==="deco"||st.layout==="ribbon"
+      ||st.layout==="editorial")?10
+    :(st.layout==="confetti"||st.layout==="playful")?42
+    :st.layout==="arch"?86:34;
+  ctx.save();
+  ctx.shadowColor="rgba(70,50,20,.30)"; ctx.shadowBlur=40;
+  ctx.shadowOffsetY=16;
+  ctx.beginPath(); rr(ctx,px,py,pw,ph,radius);
+  ctx.fillStyle=hexRgba(st.bg,st.photo?0.95:0.92); ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); rr(ctx,px,py,pw,ph,radius);
+  ctx.strokeStyle=st.accent; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.beginPath(); rr(ctx,px+12,py+12,pw-24,ph-24,Math.max(6,radius-12));
+  ctx.save(); ctx.globalAlpha=0.5; ctx.stroke(); ctx.restore();
+  ctx.textAlign="center";
+  return {x:px,y:py,w:pw,h:ph,cx:W/2,iw:pw-96,radius:radius};
+}
+function vidPill(ctx,cx,y,label,st,f,solid){
+  ctx.font="600 25px "+f.sansCanvas;
+  var w=ctx.measureText(label).width+68, h=56;
+  ctx.beginPath(); rr(ctx,cx-w/2,y-h/2,w,h,h/2);
+  if(solid){
+    var g=ctx.createLinearGradient(cx-w/2,y,cx+w/2,y);
+    g.addColorStop(0,mixHex(st.accent,"#ffffff",.18));
+    g.addColorStop(1,mixHex(st.accent,st.ink,.18));
+    ctx.fillStyle=g; ctx.fill();
+    ctx.fillStyle=isDark(st.accent)?"#fff8ec":st.ink;
+  } else {
+    ctx.fillStyle=hexRgba(st.bg,0.55); ctx.fill();
+    ctx.strokeStyle=st.accent; ctx.lineWidth=1.6; ctx.stroke();
+    ctx.fillStyle=st.ink;
+  }
+  ctx.fillText(label,cx,y+9);
+  return h;
+}
+function vidStatic(drawFn){
+  var c=document.createElement("canvas"); c.width=720; c.height=1280;
+  drawFn(c.getContext("2d"));
+  return function(ctx){ ctx.drawImage(c,0,0); };
+}
+/* Closed envelope with its wax seal; openP 0..1 lifts the flap,
+   shrinks the seal away and lets the cover show through. */
+function vidEnvelopeDraw(ctx,localT,now,openP){
+  var W=720,H=1280,st=curStyle(),th=curTheme(),f=curFontSet(st);
+  openP=openP||0;
+  vidBg(ctx,W,H,st);
+  var p=vidPanel(ctx,W,H,st,980);
+  /* envelope flap + seams, clipped to the card */
+  ctx.save();
+  ctx.beginPath(); rr(ctx,p.x,p.y,p.w,p.h,p.radius); ctx.clip();
+  var apexY=p.y+p.h*0.50-openP*p.h*0.66;
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+p.w,p.y); ctx.lineTo(p.cx,apexY);
+  ctx.closePath();
+  ctx.fillStyle=hexRgba(st.soft,0.55); ctx.fill();
+  ctx.strokeStyle=hexRgba(st.accent,0.55); ctx.lineWidth=1.6; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y+p.h); ctx.lineTo(p.cx,p.y+p.h*0.50);
+  ctx.lineTo(p.x+p.w,p.y+p.h);
+  ctx.strokeStyle=hexRgba(st.accent,0.28); ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha=1-openP*0.9;
+  var hasPersonal=photoEligible()&&personalPhoto.data&&personalImg
+    &&personalImgSrc===personalPhoto.data;
+  var hasDefault=!hasPersonal&&photoEligible()&&st.photo
+    &&photoImg&&photoImgSrc===st.photo;
+  var capsY;
+  if(hasPersonal||hasDefault){
+    var img=hasPersonal?personalImg:photoImg;
+    var fw=140,fh=170,fx=p.cx-fw/2,fy=p.y+56,mat=7;
+    ctx.save();
+    ctx.shadowColor="rgba(70,50,20,.35)"; ctx.shadowBlur=24;
+    ctx.shadowOffsetY=10;
+    framePath(ctx,fx,fy,fw,fh,personalPhoto.shape,12);
+    ctx.fillStyle=st.bg; ctx.fill(); ctx.restore();
+    framePath(ctx,fx,fy,fw,fh,personalPhoto.shape,12);
+    ctx.strokeStyle=st.accent; ctx.lineWidth=2; ctx.stroke();
+    var ix=fx+mat,iy=fy+mat,iw=fw-mat*2,ih=fh-mat*2;
+    ctx.save();
+    framePath(ctx,ix,iy,iw,ih,personalPhoto.shape,9); ctx.clip();
+    var pos=hasPersonal?(personalPhoto.pos==null?50:personalPhoto.pos):18;
+    var zoom=hasPersonal?(personalPhoto.zoom||1):1.08;
+    var sc=Math.max(iw/img.width,ih/img.height)*zoom;
+    ctx.drawImage(img,p.cx-img.width*sc/2,
+      iy+(ih-img.height*sc)*(pos/100),img.width*sc,img.height*sc);
+    ctx.restore();
+    capsY=fy+fh+56;
+  } else {
+    ctx.fillStyle=st.accent; ctx.font=canvasFont(f,60);
+    ctx.fillText(initials(),p.cx,p.y+150);
+    vidOrn(ctx,p.cx,p.y+196,st.accent);
+    capsY=p.y+262;
+  }
+  vidCaps(ctx,t("youHave"),p.cx,capsY,21,st.accent,f,p.iw);
+  var sealCy=p.y+p.h-212, dateY=sealCy-116;
+  var nameLines=[];
+  if(th.couple){
+    nameLines.push({sl:vidScriptLines(ctx,state.bride,p.iw,78,f)});
+    nameLines.push({amp:true});
+    nameLines.push({sl:vidScriptLines(ctx,state.groom,p.iw,78,f)});
+  } else {
+    nameLines.push({sl:vidScriptLines(ctx,state.bride,p.iw,78,f)});
+    if(state.groom.trim()) nameLines.push({host:state.groom});
+  }
+  var namesH=0;
+  nameLines.forEach(function(nl){
+    namesH+=nl.amp?52:nl.host?46:nl.sl.lines.length*nl.sl.lh;
+  });
+  var ny=capsY+34+Math.max(0,(dateY-64-(capsY+34)-namesH)/2);
+  nameLines.forEach(function(nl){
+    if(nl.amp){
+      ctx.fillStyle=st.accent;
+      ctx.font="600 38px "+f.displayCanvas;
+      ctx.fillText("&",p.cx,ny+40); ny+=52;
+    } else if(nl.host){
+      vidCaps(ctx,nl.host,p.cx,ny+30,20,st.accent,f,p.iw); ny+=46;
+    } else {
+      ny+=vidDrawScript(ctx,nl.sl,p.cx,ny,st.ink,f);
+    }
+  });
+  ctx.fillStyle=st.ink;
+  vidFit(ctx,fmtDate(state.date),p.iw,33,
+    function(sz){return "600 "+sz+"px "+f.displayCanvas;});
+  ctx.fillText(fmtDate(state.date),p.cx,dateY);
+  ctx.restore();
+  /* wax seal */
+  var pulse=openP>0?1:1+0.02*Math.sin(now/380);
+  var sr=62*pulse*(1-openP*0.55);
+  ctx.save();
+  ctx.globalAlpha=1-openP;
+  ctx.shadowColor="rgba(70,50,20,.4)"; ctx.shadowBlur=26;
+  ctx.shadowOffsetY=10;
+  var sg=ctx.createRadialGradient(p.cx-sr*.35,sealCy-sr*.4,sr*.1,
+    p.cx,sealCy,sr);
+  sg.addColorStop(0,mixHex(st.accent,"#ffffff",.42));
+  sg.addColorStop(.55,st.accent);
+  sg.addColorStop(1,mixHex(st.accent,st.ink,.28));
+  ctx.beginPath(); ctx.arc(p.cx,sealCy,sr,0,Math.PI*2);
+  ctx.fillStyle=sg; ctx.fill();
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.beginPath(); ctx.arc(p.cx,sealCy,sr*0.8,0,Math.PI*2);
+  ctx.strokeStyle=hexRgba("#ffffff",0.55); ctx.lineWidth=1.6; ctx.stroke();
+  ctx.fillStyle=isDark(st.accent)?"#fff8ec":st.bg;
+  var ini=initials();
+  vidFit(ctx,ini,sr*1.3,40,function(sz){return canvasFont(f,sz);});
+  ctx.fillText(ini,p.cx,sealCy+15);
+  vidCaps(ctx,t("tapOpen"),p.cx,sealCy+112,19,st.accent,f,p.iw);
+  ctx.restore();
+}
+function vidCountdownDraw(ctx){
+  var W=720,H=1280,st=curStyle(),f=curFontSet(st);
+  vidBg(ctx,W,H,st);
+  var p=vidPanel(ctx,W,H,st,880);
+  var diff=targetDate()-new Date(); if(!(diff>0)) diff=0;
+  var v=[Math.floor(diff/864e5),Math.floor(diff/36e5)%24,
+         Math.floor(diff/6e4)%60,Math.floor(diff/1e3)%60];
+  var labels=[t("d"),t("h"),t("m"),t("s")];
+  var totalH=40+44+76+150+56+44+(state.milestone.trim()?64:0);
+  var y=p.y+(p.h-totalH)/2;
+  vidCaps(ctx,t("countdownT"),p.cx,y+24,22,st.accent,f,p.iw); y+=40;
+  vidOrn(ctx,p.cx,y+18,st.accent); y+=44;
+  ctx.fillStyle=st.ink;
+  var dateTxt=fmtDate(state.date,{weekday:"long",day:"numeric",month:"long"});
+  vidFit(ctx,dateTxt,p.iw,36,
+    function(sz){return "600 "+sz+"px "+f.displayCanvas;});
+  ctx.fillText(dateTxt,p.cx,y+44); y+=76;
+  var bw=118,bh=134,gap=14,x0=p.cx-(bw*4+gap*3)/2;
+  for(var i=0;i<4;i++){
+    var bx=x0+i*(bw+gap);
+    ctx.beginPath(); rr(ctx,bx,y,bw,bh,18);
+    ctx.fillStyle=hexRgba(st.soft,0.75); ctx.fill();
+    ctx.strokeStyle=hexRgba(st.accent,0.65); ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle=st.ink;
+    ctx.font="600 56px "+f.displayCanvas;
+    ctx.fillText(String(v[i]),bx+bw/2,y+74);
+    vidCaps(ctx,labels[i],bx+bw/2,y+112,16,st.accent,f,bw-12);
+  }
+  y+=150;
+  vidCaps(ctx,state.city+" · "+fmtTime(state.time),p.cx,y+34,20,
+    st.accent,f,p.iw);
+  y+=56;
+  if(state.milestone.trim()){
+    var sl=vidScriptLines(ctx,state.milestone,p.iw,46,f);
+    vidDrawScript(ctx,sl,p.cx,y+8,st.accent,f);
+  }
+}
+function buildVideoSequence(){
+  var W=720,H=1280,st=curStyle(),th=curTheme(),f=curFontSet(st),
+      lg=state.lang;
+  var scenes=[];
+  scenes.push({kind:"envelope",hold:1.5,draw:vidEnvelopeDraw});
+  scenes.push({kind:"cover",hold:2.2,draw:function(ctx,localT,now,openP){
+    drawCard(ctx,W,H,openP==null?1:Math.max(0.02,openP));
+  }});
+  scenes.push({kind:"countdown",hold:1.8,draw:vidCountdownDraw});
+  var story=state["story_"+lg].trim();
+  if(story){
+    scenes.push({kind:"story",
+      hold:2.2+Math.min(0.9,story.length/650),
+      draw:vidStatic(function(ctx){
+        vidBg(ctx,W,H,st);
+        var p=vidPanel(ctx,W,H,st,940);
+        var head=vidScriptLines(ctx,tx("storyT"),p.iw,60,f);
+        var size=story.length<=220?34:story.length<=400?31:28;
+        var body=vidBodyLines(ctx,story,p.iw,size,f,500);
+        var totalH=head.lines.length*head.lh+46+body.lines.length*body.lh;
+        var y=p.y+(p.h-totalH)/2;
+        y+=vidDrawScript(ctx,head,p.cx,y,st.ink,f);
+        vidOrn(ctx,p.cx,y+22,st.accent); y+=46;
+        vidDrawBody(ctx,body,p.cx,y,st.ink,f);
+      })});
+  }
+  var venues=[];
+  if(state.cerVenue.trim()||state.cerAddr.trim())
+    venues.push({title:tx("venue1T"),time:state.time,
+      venue:state.cerVenue,addr:state.cerAddr});
+  if(state.recVenue.trim()||state.recAddr.trim())
+    venues.push({title:tx("venue2T"),time:state.sched[1],
+      venue:state.recVenue,addr:state.recAddr});
+  if(venues.length){
+    scenes.push({kind:"venues",hold:venues.length>1?2.7:2.2,
+      draw:vidStatic(function(ctx){
+        vidBg(ctx,W,H,st);
+        var p=vidPanel(ctx,W,H,st,1040);
+        var blocks=venues.map(function(vn){
+          var vl=vn.venue.trim()
+            ? vidBodyLines(ctx,vn.venue,p.iw,37,f,600) : null;
+          var al=vn.addr.trim()
+            ? vidBodyLines(ctx,vn.addr,p.iw,28,f,500) : null;
+          var h=36+(vn.time?46:8)
+            +(vl?vl.lines.length*vl.lh:0)
+            +(al?al.lines.length*al.lh:0)+20+56;
+          return {vn:vn,vl:vl,al:al,h:h};
+        });
+        var totalH=38+72+42;
+        blocks.forEach(function(b,i){ totalH+=b.h+(i?52:0); });
+        var y=p.y+(p.h-totalH)/2;
+        vidCaps(ctx,t("detailsT"),p.cx,y+24,22,st.accent,f,p.iw); y+=38;
+        var head=vidScriptLines(ctx,
+          fmtDate(state.date,{day:"numeric",month:"long"}),p.iw,58,f);
+        y+=vidDrawScript(ctx,head,p.cx,y,st.ink,f);
+        vidOrn(ctx,p.cx,y+20,st.accent); y+=42;
+        blocks.forEach(function(b,i){
+          if(i){ vidOrn(ctx,p.cx,y+14,st.accent); y+=52; }
+          vidCaps(ctx,b.vn.title,p.cx,y+22,20,st.accent,f,p.iw); y+=36;
+          if(b.vn.time){
+            ctx.fillStyle=st.accent;
+            ctx.font="600 31px "+f.displayCanvas;
+            ctx.fillText(fmtTime(b.vn.time),p.cx,y+32); y+=46;
+          } else y+=8;
+          if(b.vl) y+=vidDrawBody(ctx,b.vl,p.cx,y,st.ink,f);
+          if(b.al) y+=vidDrawBody(ctx,b.al,p.cx,y,
+            hexRgba(st.ink,0.82),f);
+          y+=20;
+          vidPill(ctx,p.cx,y+28,"⌖  "+t("viewMap"),st,f,false);
+          y+=56;
+        });
+      })});
+  }
+  var schedRows=[];
+  th.sched[lg].forEach(function(label,i){
+    if(state.sched[i]) schedRows.push({label:label,time:state.sched[i]});
+  });
+  if(schedRows.length){
+    scenes.push({kind:"schedule",hold:2.1,
+      draw:vidStatic(function(ctx){
+        vidBg(ctx,W,H,st);
+        var p=vidPanel(ctx,W,H,st,940);
+        var pitch=132;
+        var totalH=38+46+schedRows.length*pitch;
+        var y=p.y+(p.h-totalH)/2;
+        vidCaps(ctx,t("scheduleT"),p.cx,y+24,22,st.accent,f,p.iw); y+=38;
+        vidOrn(ctx,p.cx,y+20,st.accent); y+=46;
+        ctx.save();
+        ctx.strokeStyle=hexRgba(st.accent,0.4); ctx.lineWidth=1.6;
+        ctx.beginPath();
+        ctx.moveTo(p.cx,y+26);
+        ctx.lineTo(p.cx,y+(schedRows.length-1)*pitch+26);
+        ctx.stroke(); ctx.restore();
+        schedRows.forEach(function(row,i){
+          var cy=y+i*pitch;
+          ctx.save();
+          ctx.translate(p.cx,cy+26); ctx.rotate(Math.PI/4);
+          ctx.fillStyle=st.accent; ctx.fillRect(-6,-6,12,12);
+          ctx.restore();
+          ctx.fillStyle=st.ink;
+          vidFit(ctx,row.label,p.iw,34,
+            function(sz){return "600 "+sz+"px "+f.displayCanvas;});
+          ctx.fillText(row.label,p.cx,cy+76);
+          ctx.fillStyle=st.accent;
+          ctx.font="600 27px "+f.displayCanvas;
+          ctx.fillText(fmtTime(row.time),p.cx,cy+114);
+        });
+      })});
+  }
+  var dress=state["dress_"+lg].trim(), gift=state["gift_"+lg].trim();
+  if(dress||gift){
+    scenes.push({kind:"details",hold:(dress&&gift)?2.4:2.0,
+      draw:vidStatic(function(ctx){
+        vidBg(ctx,W,H,st);
+        var p=vidPanel(ctx,W,H,st,940);
+        var blocks=[];
+        if(dress) blocks.push({
+          head:vidScriptLines(ctx,tx("dressT"),p.iw,56,f),
+          body:vidBodyLines(ctx,dress,p.iw,32,f,500)});
+        if(gift) blocks.push({
+          head:vidScriptLines(ctx,tx("giftT"),p.iw,56,f),
+          body:vidBodyLines(ctx,gift,p.iw,32,f,500)});
+        var totalH=0;
+        blocks.forEach(function(b,i){
+          totalH+=b.head.lines.length*b.head.lh+40
+            +b.body.lines.length*b.body.lh+(i?64:0);
+        });
+        var y=p.y+(p.h-totalH)/2;
+        blocks.forEach(function(b,i){
+          if(i){ vidOrn(ctx,p.cx,y+18,st.accent); y+=64; }
+          y+=vidDrawScript(ctx,b.head,p.cx,y,st.ink,f);
+          vidOrn(ctx,p.cx,y+18,st.accent); y+=40;
+          y+=vidDrawBody(ctx,b.body,p.cx,y,st.ink,f);
+        });
+      })});
+  }
+  scenes.push({kind:"rsvp",hold:2.3,
+    draw:vidStatic(function(ctx){
+      vidBg(ctx,W,H,st);
+      var p=vidPanel(ctx,W,H,st,980);
+      var head=vidScriptLines(ctx,t("rsvpT"),p.iw,62,f);
+      var hasPills=waDigits().length>=7;
+      var totalH=head.lines.length*head.lh+44+44+52
+        +(hasPills?56+26+56+30:0)
+        +(state.hashtag.trim()?44+52:0);
+      var y=p.y+(p.h-totalH)/2;
+      y+=vidDrawScript(ctx,head,p.cx,y,st.ink,f);
+      vidOrn(ctx,p.cx,y+20,st.accent); y+=44;
+      ctx.fillStyle=st.ink;
+      ctx.font="500 31px "+f.displayCanvas;
+      ctx.fillText(t("rsvpBy"),p.cx,y+32); y+=44;
+      ctx.fillStyle=st.accent;
+      var dl=fmtDate(state.deadline,
+        {day:"numeric",month:"long",year:"numeric"});
+      vidFit(ctx,dl,p.iw,37,
+        function(sz){return "600 "+sz+"px "+f.displayCanvas;});
+      ctx.fillText(dl,p.cx,y+38); y+=52;
+      if(hasPills){
+        y+=30;
+        vidPill(ctx,p.cx,y+28,t("yesBtn"),st,f,true); y+=56+26;
+        vidPill(ctx,p.cx,y+28,t("noBtn"),st,f,false); y+=56;
+      }
+      if(state.hashtag.trim()){
+        y+=30;
+        vidCaps(ctx,t("sharePhotos"),p.cx,y+22,18,st.accent,f,p.iw);
+        y+=44;
+        ctx.fillStyle=st.accent;
+        vidFit(ctx,state.hashtag,p.iw,38,
+          function(sz){return "600 "+sz+"px "+f.displayCanvas;});
+        ctx.fillText(state.hashtag,p.cx,y+38);
+      }
+    })});
+  scenes.push({kind:"closing",hold:1.9,
+    draw:vidStatic(function(ctx){
+      vidBg(ctx,W,H,st);
+      var p=vidPanel(ctx,W,H,st,920);
+      var names=vidScriptLines(ctx,plainNames(),p.iw,80,f);
+      var totalH=76+44+names.lines.length*names.lh+48+50+44;
+      var y=p.y+(p.h-totalH)/2;
+      ctx.fillStyle=st.accent; ctx.font=canvasFont(f,62);
+      ctx.fillText(initials(),p.cx,y+58); y+=76;
+      vidCaps(ctx,t("withLove"),p.cx,y+26,21,st.accent,f,p.iw); y+=44;
+      y+=vidDrawScript(ctx,names,p.cx,y,st.ink,f);
+      vidOrn(ctx,p.cx,y+22,st.accent); y+=48;
+      ctx.fillStyle=st.ink;
+      vidFit(ctx,fmtDate(state.date),p.iw,34,
+        function(sz){return "600 "+sz+"px "+f.displayCanvas;});
+      ctx.fillText(fmtDate(state.date),p.cx,y+36); y+=50;
+      vidCaps(ctx,state.city,p.cx,y+26,20,st.accent,f,p.iw);
+      ctx.save(); ctx.globalAlpha=0.55;
+      vidCaps(ctx,"Kromatikz Elegant Invitations",p.cx,
+        p.y+p.h-46,15,st.accent,f,p.iw);
+      ctx.restore();
+    })});
+  /* transitions: the envelope opening gets a longer beat, the
+     rest scroll up like a guest swiping through the invitation */
+  var trans=scenes.map(function(_,i){ return i===0?1.15:0.65; });
+  trans.pop();
+  var holdSum=0, transSum=0;
+  scenes.forEach(function(s){ holdSum+=s.hold; });
+  trans.forEach(function(d){ transSum+=d; });
+  var target=Math.max(19,Math.min(24.6,holdSum+transSum));
+  var factor=(target-transSum)/holdSum;
+  var start=0;
+  scenes.forEach(function(s,i){
+    s.hold*=factor; s.start=start;
+    start+=s.hold+(trans[i]||0);
+  });
+  return {scenes:scenes,trans:trans,total:start};
+}
+function drawVideoFrame(ctx,seq,elapsed,now){
+  var scenes=seq.scenes;
+  for(var i=0;i<scenes.length;i++){
+    var s=scenes[i], holdEnd=s.start+s.hold;
+    if(elapsed<holdEnd){
+      s.draw(ctx,elapsed-s.start,now,null);
+      return;
+    }
+    var tr=seq.trans[i]||0;
+    if(tr&&elapsed<holdEnd+tr){
+      var q=(elapsed-holdEnd)/tr, e=vidEase(q), next=scenes[i+1];
+      if(i===0){
+        /* envelope opens over the cover as it comes alive */
+        next.draw(ctx,0,now,e);
+        ctx.save();
+        ctx.globalAlpha=1-Math.max(0,(q-0.5)/0.5);
+        ctx.translate(0,-1280*0.10*e);
+        s.draw(ctx,s.hold,now,e);
+        ctx.restore();
+      } else {
+        ctx.save(); ctx.translate(0,-1280*e);
+        s.draw(ctx,s.hold,now,null); ctx.restore();
+        ctx.save(); ctx.translate(0,1280*(1-e));
+        next.draw(ctx,0,now,null); ctx.restore();
+      }
+      return;
+    }
+  }
+  var last=scenes[scenes.length-1];
+  last.draw(ctx,last.hold,now,null);
 }
 /* MP4/WebM export WITH sound: a dedicated music instance (the
    host's MP3 or the instrumental profile) is tapped through
@@ -5668,12 +6640,12 @@ function recordVideo(btn){
     var rec=null;
     try{
       rec=new MediaRecorder(stream,{mimeType:mime,
-        videoBitsPerSecond:6000000,audioBitsPerSecond:128000});
+        videoBitsPerSecond:5000000,audioBitsPerSecond:128000});
     }catch(e){
       /* retry video-only rather than lose the export entirely */
       try{
         stream=c.captureStream(30);
-        rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
+        rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});
         if(wantAudio) audioFailed=true;
       }catch(e2){ cleanup(); toast(t("videoFail")); return; }
     }
@@ -5698,11 +6670,15 @@ function recordVideo(btn){
       try{ recMusic.start(); }catch(e){ audioFailed=true; }
       if(!recMusic.playing) audioFailed=true;
     }
-    var start=performance.now(), DUR=6000, fadedOut=false;
+    /* The full sequence: envelope -> opening -> cover -> every
+       section, auto-scrolling with time to read (18-25 s). */
+    var seq=buildVideoSequence();
+    var start=performance.now(), fadedOut=false;
     rec.start(200);
     (function frame(now){
-      var p=Math.min(1,(now-start)/DUR);
-      drawCard(ctx,720,1280,Math.min(1,p*1.15));
+      var elapsed=(now-start)/1000;
+      var p=Math.min(1,elapsed/seq.total);
+      drawVideoFrame(ctx,seq,elapsed,now);
       /* themed motion: confetti, stars, snow, petals, hearts, bubbles */
       ctx.save();
       var kind=fxKind(curTheme().id), stFx=curStyle();
@@ -5711,14 +6687,14 @@ function recordVideo(btn){
         : kind==="confetti"&&curTheme().id==="kidsparty"
           ? ["#e86a7a","#f2a93b","#6fbf73","#5ea8d8","#b48ad9"]
         : [stFx.accent,mixHex(stFx.accent,"#ffffff",.45),"#d9b878",stFx.line];
-      for(var i=0;i<30;i++){
+      for(var i=0;i<22;i++){
         var speed=kind==="snow"?0.055:kind==="mote"?0.04:0.085+(i%5)*0.012;
         var px=((i*137)%720)+Math.sin(now/650+i*1.7)*20;
         var travel=((now*speed+i*173)%1420)-70;
         var py=kind==="bubble"?1280-travel:travel;
         var r=5+(i%4)*2.2, shape=kind==="starpetal"?(i%2?"petal":"star"):kind;
         ctx.save(); ctx.translate(px,py); ctx.rotate(now/620+i);
-        ctx.fillStyle=hexRgba(fxCols[i%fxCols.length],0.82);
+        ctx.fillStyle=hexRgba(fxCols[i%fxCols.length],0.68);
         ctx.shadowColor=hexRgba(fxCols[i%fxCols.length],0.55); ctx.shadowBlur=shape==="star"||shape==="snow"||shape==="mote"?12:4;
         ctx.beginPath();
         if(shape==="confetti"){ rr(ctx,-r,-r*0.45,r*2,r*0.9,r*0.35); }
@@ -5745,11 +6721,19 @@ function recordVideo(btn){
         ctx.fill(); ctx.restore();
       }
       ctx.restore();
+      /* gentle fade in from, and out to, the template colour */
+      var fadeA=elapsed<0.35?1-elapsed/0.35
+        :seq.total-elapsed<0.5?(0.5-(seq.total-elapsed))/0.5:0;
+      if(fadeA>0){
+        ctx.save(); ctx.globalAlpha=Math.min(1,fadeA);
+        ctx.fillStyle=stFx.bg; ctx.fillRect(0,0,720,1280);
+        ctx.restore();
+      }
       btn.textContent=t("expVidBusy")+" "+Math.round(p*100)+"%";
       /* fade the music out inside the take so it does not cut off;
          verify sound really flowed, so the final toast never
          claims audio that is not in the file */
-      if(p>=0.86&&!fadedOut){
+      if(elapsed>=seq.total-1.25&&!fadedOut){
         fadedOut=true;
         if(recMusic&&audioStream&&!recMusic.audible()) audioFailed=true;
         if(recMusic) recMusic.stop();
@@ -5872,7 +6856,8 @@ function runExport(id,btn){
   }
   else if(id==="jpg"){
     btn.disabled=true;
-    makeCardCanvas(1080,1350).then(function(r){
+    /* tall image with EVERY section stacked, not just the cover */
+    makeFullCardCanvas(810).then(function(r){
       return canvasToJpegBlob(r.canvas).then(function(b){
         if(downloadBlob(b,fileBase()+".jpg"))
           toast(t("downloaded")+(r.fontOk?"":" "+t("fontWarn")));
@@ -5882,8 +6867,10 @@ function runExport(id,btn){
   }
   else if(id==="pdf"){
     btn.disabled=true;
-    makeCardCanvas(1080,1350).then(function(r){
-      if(downloadBlob(pdfFromCanvas(r.canvas),fileBase()+".pdf"))
+    /* one page per section: envelope, cover, countdown, story,
+       venues, schedule, details, RSVP and closing */
+    makeSceneCanvases(900).then(function(r){
+      if(downloadBlob(pdfFromCanvases(r.canvases),fileBase()+".pdf"))
         toast(t("downloaded")+(r.fontOk?"":" "+t("fontWarn")));
     }).catch(function(){ toast(t("exportError")); })
       .then(function(){ btn.disabled=false; });
