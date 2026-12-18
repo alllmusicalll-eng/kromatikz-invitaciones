@@ -1428,6 +1428,7 @@ legend{font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;pad
 .exp b{font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;display:block;line-height:1.15}
 .exp p{margin:2px 0 0;color:var(--muted);font-size:13.5px;font-weight:300;line-height:1.45}
 .exp .btn{flex:0 0 auto}
+.exp .expactions{flex:0 1 auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
 /* ---------- Phone preview ---------- */
 .phone{width:min(400px,100%);margin:0 auto;background:#111;border-radius:44px;padding:11px;box-shadow:0 30px 60px rgba(60,45,20,.35)}
@@ -1467,6 +1468,7 @@ body.guest .screen{border-radius:0;height:100dvh;min-height:100dvh}
   .layout[data-tab="export"] #panel-export{display:block}
   .screen{height:min(760px,calc(100dvh - 190px));min-height:540px}
   .exp{flex-wrap:wrap}
+  .exp .expactions{flex:1 1 100%;width:100%}
   .exp .btn{width:100%}
   .grid2{grid-template-columns:1fr}
   .grid2.keep{grid-template-columns:1fr 1fr}
@@ -2365,7 +2367,7 @@ es:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   musLullaby:"Caja de música / arrullo", musFestive:"Fiesta acústica", musPlayful:"Infantil alegre",
   musChristmas:"Campanas navideñas", musNocturne:"Piano nocturno", musStrings:"Cuerdas de cine", musHarp:"Arpa celestial", musGuitar:"Guitarra acústica", musBolero:"Bolero romántico", musJazz:"Jazz suave", musUkulele:"Ukelele alegre", musCustom:"Mi archivo subido", musNone:"Sin música",
   replay:"↺  Repetir sobre", musicOn:"♪  Música", musicOff:"♪  Silencio", musicAria:"Música", sectionsAria:"Secciones", viewerPlaceholder:"https://tutienda.com/invitaciones",
-  exportTitle:"Exportar y compartir", exportSub:"Crea tu enlace corto Kromatikz con nombre bonito para WhatsApp —sin el enlace enorme— o exporta el archivo HTML permanente, que funciona sin hosting y sin internet.",
+  exportTitle:"Exportar y compartir", exportSub:"Envía por WhatsApp con tu enlace corto Kromatikz de nombre bonito —se crea automáticamente al tocar enviar o copiar, sin el enlace enorme— o exporta el archivo HTML permanente, que funciona sin hosting y sin internet.",
   exportNote:"Tu enlace corto Kromatikz abre la invitación completa en tu visor publicado, fácil en celular y PC. El enlace largo completo queda abajo como respaldo, y el HTML permanente sigue siendo el respaldo sin hosting que se adjunta por WhatsApp o correo y nunca caduca, junto con el JPG, el PDF, el MP4, el .ics y el mensaje de WhatsApp. Cada archivo HTML exportado es individual.",
   footerText:"Kromatikz Elegant Invitations · Editor bilingüe EN/ES. 14 temas × 5 plantillas = 70 diseños bilingües con fondos fotográficos, tipografía a elegir, música, foto personal y exportaciones en HTML permanente, JPG, PDF, MP4 y calendario.",
   template:"Plantilla", templates5:"5 plantillas", lMilestone:"Frase especial",
@@ -2382,10 +2384,10 @@ es:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   /* exports */
   expHtmlT:"HTML permanente", expHtmlP:"Un solo archivo con todo incrustado: sobre animado, la tipografía elegida incrustada, tu MP3 y tu foto personal incrustados si los subiste, cuenta regresiva y RSVP. Funciona sin hosting y sin internet, para siempre, con la misma letra.",
   expHtmlB:"Descargar HTML",
-  expLinkT:"Enlace para WhatsApp", expLinkP:"Crea arriba tu enlace corto Kromatikz con nombre bonito y este botón copiará ese enlace corto en vez del enorme. Sin enlace corto, copia el enlace completo como respaldo: todos los datos viajan dentro de él y tu invitado lo abre con un toque en celular o PC. La foto personal y el MP3 no caben en un enlace: ahí el marco muestra el fondo predefinido de la plantilla y suena la pista instrumental; tu foto y tu archivo viajan en el HTML permanente.",
-  expLinkB:"Copiar enlace completo",
-  expWaT:"Mensaje para WhatsApp", expWaP:"Texto listo para pegar en WhatsApp: lleva tu enlace corto Kromatikz si ya lo creaste; si no, lleva el enlace completo como respaldo.",
-  expWaB:"Copiar mensaje",
+  expLinkT:"Enlace corto para WhatsApp", expLinkP:"Toca copiar y el editor crea automáticamente tu enlace corto Kromatikz con el nombre de arriba antes de copiarlo. Nunca copiará el enlace enorme salvo que el servicio falle y tú elijas explícitamente el respaldo completo. Tu invitado abre la invitación completa con un toque en celular o PC. La foto personal y el MP3 no caben en un enlace: ahí el marco muestra el fondo predefinido de la plantilla y suena la pista instrumental; tu foto y tu archivo viajan en el HTML permanente.",
+  expLinkB:"Copiar enlace corto",
+  expWaT:"Enviar por WhatsApp", expWaP:"Toca enviar y el editor crea automáticamente tu enlace corto Kromatikz con el nombre de arriba y después abre WhatsApp con el mensaje listo. También puedes copiar el mensaje; en ambos casos llevará el enlace corto, no el enorme.",
+  expWaB:"Enviar por WhatsApp",
   expJpgT:"Imagen JPG completa", expJpgP:"Imagen alta con la invitación COMPLETA, todas las secciones apiladas y legibles de arriba abajo: sobre con sello, portada con tu foto enmarcada o el fondo predefinido, cuenta regresiva, historia, lugares, programa, vestimenta y regalos, confirmación y cierre. Para enviar por WhatsApp o redes sociales.",
   expJpgB:"Descargar JPG",
   expPdfT:"PDF completo", expPdfP:"La invitación COMPLETA en PDF de varias páginas, una por sección: sobre, portada, cuenta regresiva, historia, lugares, programa, vestimenta y regalos, confirmación y cierre. Listo para imprimir o adjuntar por correo.",
@@ -2395,29 +2397,43 @@ es:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   expIcsT:"Añadir al calendario", expIcsP:"Archivo .ics con la zona horaria del evento, direcciones y recordatorio un día antes, para que el invitado guarde la fecha en su teléfono.",
   expIcsB:"Descargar .ics",
   shortLabel:"Nombre del enlace corto",
-  shortHint:"Se genera solo según el tema y los nombres, sin acentos ni espacios; puedes editarlo. Al crearlo, el mensaje de WhatsApp y el botón de copiar usarán este enlace bonito en vez del enorme.",
+  shortHint:"Se genera solo según el tema y los nombres, sin acentos ni espacios; puedes editarlo. Puedes crearlo con el botón manual o tocar «Enviar por WhatsApp» o «Copiar enlace corto» y se creará automáticamente antes de enviar o copiar.",
   shortCreate:"Crear enlace corto Kromatikz", shortCreating:"Creando enlace corto…",
   shortUpdate:"Crear enlace corto actualizado", shortCreatedBtn:"Enlace corto creado ✓",
   shortAutoBtn:"Usar nombre automático", shortCopy:"Copiar enlace corto",
   shortCreatedMsg:"✓ Tu enlace corto Kromatikz está listo. El mensaje de WhatsApp y el botón de copiar ya usan este enlace con nombre en vez del enorme, y tu invitado abre la invitación completa con un toque.",
   shortCreatedToast:"Enlace corto Kromatikz creado ✓ Ya puedes enviarlo por WhatsApp.",
-  shortTaken:"Ese nombre ya está ocupado: ya existe y apunta a otra invitación o a una versión anterior, así que no se puede reutilizar con datos distintos. No perdiste lo que escribiste. Prueba con «{suggestion}»: toca el botón para usar ese nombre y luego «Crear enlace corto Kromatikz».",
+  shortTaken:"Ese nombre ya está ocupado: ya existe y apunta a otra invitación o a una versión anterior, así que no se puede reutilizar con datos distintos. No perdiste lo que escribiste y todavía no se envió ni se copió nada. Prueba con «{suggestion}» tocando el botón siguiente.",
   shortUseSuggestion:"Usar «{suggestion}»",
-  shortOffline:"No se pudo crear el enlace corto: parece que no hay internet o el servicio Kromatikz no respondió. Revisa tu conexión y vuelve a intentarlo. Mientras tanto, el mensaje de WhatsApp y el botón de copiar usarán el enlace largo completo como respaldo, que también está en el apartado de abajo.",
-  shortError:"No se pudo crear el enlace corto en este momento. Vuelve a intentarlo en unos minutos; mientras tanto, el mensaje de WhatsApp y el botón de copiar usarán el enlace largo completo como respaldo, que también está en el apartado de abajo.",
+  expWaCopyB:"Copiar mensaje",
+  shortUseSuggestionSend:"Usar «{suggestion}» y enviar por WhatsApp",
+  shortUseSuggestionCopyMsg:"Usar «{suggestion}» y copiar mensaje",
+  shortUseSuggestionCopyLink:"Usar «{suggestion}» y copiar enlace",
+  shortBackupSend:"Enviar con enlace completo (respaldo)",
+  shortBackupCopyMsg:"Copiar mensaje con enlace completo (respaldo)",
+  shortBackupCopyLink:"Copiar enlace completo (respaldo)",
+  shortBackupFileSend:"Enviar mensaje para adjuntar el HTML",
+  shortBackupFileCopy:"Copiar mensaje para adjuntar el HTML",
+  shortOpenWhatsApp:"Abrir WhatsApp con el enlace corto",
+  shortWhatsAppBlocked:"WhatsApp no se abrió automáticamente; el mensaje con tu enlace corto quedó copiado y puedes abrirlo con el botón del enlace corto.",
+  shortCopied:"Enlace corto copiado ✓",
+  shortBackupCopied:"Copiado con el enlace completo de respaldo",
+  shortChangedDuring:"Cambiaste datos mientras se creaba el enlace corto, así que no se envió la versión anterior. Toca enviar o copiar otra vez para crear el enlace actualizado.",
+  shortOffline:"No se pudo crear el enlace corto: parece que no hay internet o el servicio Kromatikz no respondió. No se envió ni se copió nada todavía. Revisa tu conexión y vuelve a intentarlo, o elige explícitamente el respaldo con el enlace completo.",
+  shortError:"No se pudo crear el enlace corto en este momento. No se envió ni se copió nada todavía. Vuelve a intentarlo en unos minutos, o elige explícitamente el respaldo con el enlace completo.",
   shortBadSlug:"Ese nombre no sirve para un enlace corto: usa solo letras, números y guiones, sin acentos ni espacios, de 3 a 80 caracteres. Por ejemplo: Invitacion-Boda-Santiago-y-Maria.",
-  shortStale:"⚠ Cambiaste datos de la invitación después de crear tu enlace corto, así que ese enlace anterior apunta a la versión anterior: no lo envíes. Crea un enlace corto actualizado con un nombre nuevo, por ejemplo «{suggestion}». Mientras tanto, el mensaje de WhatsApp y el botón de copiar usarán el enlace largo completo con los datos nuevos, para no mandar datos viejos.",
-  shortStaleToast:"Copiado con el enlace largo completo y los datos nuevos: tu enlace corto anterior quedó desactualizado, crea uno actualizado arriba.",
+  shortStale:"⚠ Cambiaste datos de la invitación después de crear tu enlace corto, así que ese enlace anterior apunta a la versión anterior: no lo envíes. Al tocar enviar o copiar, el editor creará automáticamente el enlace actualizado; como el nombre anterior ya está ocupado por la versión vieja, te ofrecerá «{suggestion}» para aceptarlo con un toque. No se usará el enlace enorme salvo que el servicio falle y elijas el respaldo.",
+  shortStaleToast:"Copiado con el enlace completo de respaldo y los datos nuevos.",
   shortLongTitle:"Enlace largo completo (respaldo)",
   shortLongHint:"Este es el enlace enorme con todos los datos dentro. Solo lo necesitas si no pudiste crear el enlace corto o como respaldo: también abre la invitación completa.",
   shortLongCopy:"Copiar enlace largo completo",
   expLinkShortT:"Enlace corto Kromatikz",
   expLinkShortP:"Listo: este botón copia tu enlace corto con nombre bonito, y el mensaje de WhatsApp también lo lleva, en vez del enlace enorme. Tu invitado abre la invitación completa con un toque en celular o PC. La foto personal y el MP3 no caben en un enlace: ahí el marco muestra el fondo predefinido y suena la pista instrumental; tu foto y tu archivo viajan en el HTML permanente.",
   expLinkShortB:"Copiar enlace corto",
-  expLinkStaleP:"⚠ Tu enlace corto anterior quedó desactualizado porque cambiaste datos de la invitación: no lo envíes. Crea arriba un enlace corto actualizado con un nombre nuevo. Mientras tanto, este botón copia el enlace largo completo con los datos nuevos.",
-  expWaShortP:"Texto listo para pegar en WhatsApp: lleva tu enlace corto Kromatikz con nombre bonito en vez del enlace enorme.",
-  expWaStaleP:"⚠ Tu enlace corto anterior quedó desactualizado porque cambiaste datos: este mensaje llevará el enlace largo completo con los datos nuevos hasta que crees arriba un enlace corto actualizado.",
-  viewerLabel:"Tu visor publicado (ya viene listo)", viewerReady:"Visor Kromatikz listo ✓ · toca para ver o cambiar la dirección", viewerAddrLabel:"Dirección del visor", linkReady:"✓ Enlace corto Kromatikz listo: el mensaje de WhatsApp y el botón de copiar ya usan el enlace corto con nombre en vez del enorme.", viewerHint:"Ya viene precargada con tu visor publicado y se usa para el enlace largo completo de respaldo. Tu enlace corto Kromatikz siempre abre ese visor publicado. Puedes cambiar esta dirección por la de tu propio visor, o borrarla si prefieres enviar solo el HTML permanente; tu elección queda guardada en este navegador.", viewerLabelPending:"Tu visor Kromatikz publicado", viewerPending:"Visor Kromatikz · toca para pegar la dirección publicada", viewerHintPending:"Sin una dirección válida aquí no hay enlace largo completo de respaldo, pero tu enlace corto Kromatikz de arriba sí funciona: abre tu visor publicado. Pega aquí una dirección válida si también quieres el enlace largo; tu elección queda guardada en este navegador. El HTML permanente funciona sin visor y se puede adjuntar por WhatsApp o correo.", exportNotePending:"Tu enlace corto Kromatikz abre la invitación completa en tu visor publicado, fácil en celular y PC. El HTML permanente sigue siendo el respaldo sin hosting que se adjunta por WhatsApp o correo y nunca caduca, junto con el JPG, el PDF, el MP4, el .ics y el mensaje de WhatsApp. Cada archivo HTML exportado es individual.", expLinkPPending:"Crea arriba tu enlace corto Kromatikz con nombre bonito y este botón copiará ese enlace corto en vez del enorme. El enlace largo completo de respaldo necesita una dirección de visor válida en el apartado de abajo. La foto personal y el MP3 no caben en un enlace: ahí el marco muestra el fondo predefinido de la plantilla y suena la pista instrumental; tu foto y tu archivo viajan en el HTML permanente.", linkPreview:"Enlace largo completo de esta invitación", linkPending:"Sin una dirección de visor válida no hay enlace largo completo: crea tu enlace corto Kromatikz de arriba, descarga el HTML permanente o pega una dirección válida en el apartado del visor…", copied:"Copiado ✓", downloaded:"Descargado ✓", videoDone:"Video listo con sonido ✓", videoDoneSilent:"Video listo ✓ (sin música: elegiste «Sin música»)", videoDoneNoAudio:"Video listo, pero SIN sonido: este navegador no pudo capturar el audio. Prueba en Chrome.", videoFail:"Este navegador no puede grabar video; prueba en Chrome.",
+  expLinkStaleP:"⚠ Tu enlace corto anterior quedó desactualizado porque cambiaste datos de la invitación: no lo envíes. Al tocar copiar, el editor creará automáticamente uno actualizado y te ofrecerá un nombre nuevo si el anterior está ocupado; no copiará el enlace enorme salvo que el servicio falle y elijas el respaldo completo.",
+  expWaShortP:"Listo: WhatsApp se abrirá con tu enlace corto Kromatikz de nombre bonito en vez del enlace enorme. También puedes copiar el mensaje con ese mismo enlace corto.",
+  expWaStaleP:"⚠ Tu enlace corto anterior quedó desactualizado porque cambiaste datos: al tocar enviar o copiar, el editor creará automáticamente uno actualizado y te ofrecerá un nombre nuevo si el anterior está ocupado. No llevará el enlace enorme salvo que el servicio falle y elijas el respaldo completo.",
+  viewerLabel:"Tu visor publicado (ya viene listo)", viewerReady:"Visor Kromatikz listo ✓ · toca para ver o cambiar la dirección", viewerAddrLabel:"Dirección del visor", linkReady:"✓ Enlace corto Kromatikz listo: el mensaje de WhatsApp y el botón de copiar ya usan el enlace corto con nombre en vez del enorme.", viewerHint:"Ya viene precargada con tu visor publicado y se usa para el enlace largo completo de respaldo. Tu enlace corto Kromatikz siempre abre ese visor publicado. Puedes cambiar esta dirección por la de tu propio visor, o borrarla si prefieres enviar solo el HTML permanente; tu elección queda guardada en este navegador.", viewerLabelPending:"Tu visor Kromatikz publicado", viewerPending:"Visor Kromatikz · toca para pegar la dirección publicada", viewerHintPending:"Sin una dirección válida aquí no hay enlace largo completo de respaldo, pero tu enlace corto Kromatikz de arriba sí funciona: abre tu visor publicado. Pega aquí una dirección válida si también quieres el enlace largo; tu elección queda guardada en este navegador. El HTML permanente funciona sin visor y se puede adjuntar por WhatsApp o correo.", exportNotePending:"Tu enlace corto Kromatikz abre la invitación completa en tu visor publicado, fácil en celular y PC. El HTML permanente sigue siendo el respaldo sin hosting que se adjunta por WhatsApp o correo y nunca caduca, junto con el JPG, el PDF, el MP4, el .ics y el mensaje de WhatsApp. Cada archivo HTML exportado es individual.", expLinkPPending:"Toca copiar y el editor crea automáticamente tu enlace corto Kromatikz con el nombre de arriba antes de copiarlo. El enlace completo de respaldo necesita una dirección de visor válida en el apartado de abajo. La foto personal y el MP3 no caben en un enlace: ahí el marco muestra el fondo predefinido y suena la pista instrumental; tu foto y tu archivo viajan en el HTML permanente.", linkPreview:"Enlace largo completo de esta invitación", linkPending:"Sin una dirección de visor válida no hay enlace largo completo: crea tu enlace corto Kromatikz de arriba, descarga el HTML permanente o pega una dirección válida en el apartado del visor…", copied:"Copiado ✓", downloaded:"Descargado ✓", videoDone:"Video listo con sonido ✓", videoDoneSilent:"Video listo ✓ (sin música: elegiste «Sin música»)", videoDoneNoAudio:"Video listo, pero SIN sonido: este navegador no pudo capturar el audio. Prueba en Chrome.", videoFail:"Este navegador no puede grabar video; prueba en Chrome.",
   exportError:"No se pudo exportar en este navegador. Prueba en Chrome o Safari actualizado.", copyFail:"No se pudo copiar automáticamente; selecciona el texto y cópialo manualmente.",
   imgWarn:"Descargado, pero el fondo no se pudo incrustar; vuelve a exportar o prueba en Chrome actualizado.",
   fontWarn:"Ojo: la letra elegida no cargó a tiempo y el archivo puede verse con una letra de respaldo. Espera unos segundos y vuelve a exportar.",
@@ -2479,7 +2495,7 @@ en:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   musLullaby:"Music box / lullaby", musFestive:"Acoustic party", musPlayful:"Cheerful kids",
   musChristmas:"Christmas bells", musNocturne:"Nocturne piano", musStrings:"Cinematic strings", musHarp:"Celestial harp", musGuitar:"Acoustic guitar", musBolero:"Romantic bolero", musJazz:"Smooth jazz", musUkulele:"Cheerful ukulele", musCustom:"My uploaded file", musNone:"No music",
   replay:"↺  Replay envelope", musicOn:"♪  Music", musicOff:"♪  Mute", musicAria:"Music", sectionsAria:"Sections", viewerPlaceholder:"https://yourshop.com/invitations",
-  exportTitle:"Export & share", exportSub:"Create your named Kromatikz short link for WhatsApp — no huge link — or export the permanent HTML file, which works with no hosting and no internet.",
+  exportTitle:"Export & share", exportSub:"Send via WhatsApp with your pretty named Kromatikz short link — created automatically when you tap send or copy, with no huge link — or export the permanent HTML file, which works with no hosting and no internet.",
   exportNote:"Your Kromatikz short link opens the complete invitation in your published viewer, easily on phone and PC. The complete long link stays below as a backup, and the permanent HTML remains the no-hosting backup you attach via WhatsApp or email and never expires, together with the JPG, PDF, MP4, .ics and the WhatsApp message. Each exported HTML file is individual.",
   footerText:"Kromatikz Elegant Invitations · Bilingual Editor EN/ES. 14 themes × 5 templates = 70 bilingual designs with photographic backgrounds, your choice of typography, music, a personal photo frame, and permanent HTML, JPG, PDF, MP4 and calendar exports.",
   template:"Template", templates5:"5 templates", lMilestone:"Special line",
@@ -2494,10 +2510,10 @@ en:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   rsvpNoMsg:"Hi, unfortunately I won't be able to attend {phrase} on {date}. Wishing you the best.",
   expHtmlT:"Permanent HTML", expHtmlP:"One single file with everything embedded: animated envelope, your chosen typography embedded, your embedded MP3 and personal photo if you uploaded them, countdown and RSVP. Works with no hosting and no internet, forever, in the same lettering.",
   expHtmlB:"Download HTML",
-  expLinkT:"WhatsApp link", expLinkP:"Create your named Kromatikz short link above and this button will copy that short link instead of the huge one. With no short link, it copies the complete link as a backup: all the data travels inside it and your guest opens it with one tap on phone or PC. The personal photo and MP3 don't fit in a link: there the frame shows the template's predefined background and the instrumental track plays; your photo and file travel in the permanent HTML.",
-  expLinkB:"Copy full link",
-  expWaT:"WhatsApp message", expWaP:"Ready-to-paste text for WhatsApp: it carries your Kromatikz short link if you already created it; otherwise it carries the complete link as a backup.",
-  expWaB:"Copy message",
+  expLinkT:"Short link for WhatsApp", expLinkP:"Tap copy and the editor automatically creates your Kromatikz short link with the name above before copying it. It will never copy the huge link unless the service fails and you explicitly choose the complete backup. Your guest opens the complete invitation with one tap on phone or PC. The personal photo and MP3 do not fit in a link: there the frame shows the template predefined background and the instrumental track plays; your photo and file travel in the permanent HTML.",
+  expLinkB:"Copy short link",
+  expWaT:"Send via WhatsApp", expWaP:"Tap send and the editor automatically creates your Kromatikz short link with the name above, then opens WhatsApp with the message ready. You can also copy the message; either way it carries the short link, not the huge one.",
+  expWaB:"Send via WhatsApp",
   expJpgT:"Complete JPG image", expJpgP:"Tall image with the COMPLETE invitation, every section stacked and readable top to bottom: sealed envelope, cover with your framed photo or the template's predefined background, countdown, story, venues, schedule, dress code and gifts, RSVP and closing. To send via WhatsApp or social media.",
   expJpgB:"Download JPG",
   expPdfT:"Complete PDF", expPdfP:"The COMPLETE invitation as a multi-page PDF, one page per section: envelope, cover, countdown, story, venues, schedule, dress code and gifts, RSVP and closing. Ready to print or attach to an email.",
@@ -2507,29 +2523,43 @@ en:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   expIcsT:"Add to calendar", expIcsP:".ics file with the event time zone, addresses and a one-day-before reminder, so guests can save the date on their phone.",
   expIcsB:"Download .ics",
   shortLabel:"Short link name",
-  shortHint:"Generated automatically from the theme and names, with no accents or spaces; you can edit it. Once created, the WhatsApp message and the copy button will use this pretty link instead of the huge one.",
+  shortHint:"Generated automatically from the theme and names, with no accents or spaces; you can edit it. Create it with the manual button, or tap “Send via WhatsApp” or “Copy short link” and it will be created automatically before sending or copying.",
   shortCreate:"Create Kromatikz short link", shortCreating:"Creating short link…",
   shortUpdate:"Create updated short link", shortCreatedBtn:"Short link created ✓",
   shortAutoBtn:"Use automatic name", shortCopy:"Copy short link",
   shortCreatedMsg:"✓ Your Kromatikz short link is ready. The WhatsApp message and the copy button now use this named link instead of the huge one, and your guest opens the complete invitation with one tap.",
   shortCreatedToast:"Kromatikz short link created ✓ You can send it via WhatsApp now.",
-  shortTaken:"That name is already taken: it exists and points to another invitation or an earlier version, so it cannot be reused with different data. You did not lose what you typed. Try “{suggestion}”: tap the button to use that name, then “Create Kromatikz short link”.",
+  shortTaken:"That name is already taken: it exists and points to another invitation or an earlier version, so it cannot be reused with different data. You did not lose what you typed, and nothing has been sent or copied yet. Try “{suggestion}” with the button below.",
   shortUseSuggestion:"Use “{suggestion}”",
-  shortOffline:"The short link could not be created: there seems to be no internet connection, or the Kromatikz service did not respond. Check your connection and try again. In the meantime, the WhatsApp message and the copy button will use the complete long link as a backup, which is also in the section below.",
-  shortError:"The short link could not be created right now. Try again in a few minutes; in the meantime, the WhatsApp message and the copy button will use the complete long link as a backup, which is also in the section below.",
+  expWaCopyB:"Copy message",
+  shortUseSuggestionSend:"Use “{suggestion}” and send via WhatsApp",
+  shortUseSuggestionCopyMsg:"Use “{suggestion}” and copy message",
+  shortUseSuggestionCopyLink:"Use “{suggestion}” and copy link",
+  shortBackupSend:"Send with complete link (backup)",
+  shortBackupCopyMsg:"Copy message with complete link (backup)",
+  shortBackupCopyLink:"Copy complete link (backup)",
+  shortBackupFileSend:"Send message for attaching the HTML",
+  shortBackupFileCopy:"Copy message for attaching the HTML",
+  shortOpenWhatsApp:"Open WhatsApp with the short link",
+  shortWhatsAppBlocked:"WhatsApp did not open automatically; the message with your short link was copied, and you can open it with the short-link button.",
+  shortCopied:"Short link copied ✓",
+  shortBackupCopied:"Copied with the complete backup link",
+  shortChangedDuring:"You changed data while the short link was being created, so the earlier version was not sent. Tap send or copy again to create the updated link.",
+  shortOffline:"The short link could not be created: there seems to be no internet connection, or the Kromatikz service did not respond. Nothing has been sent or copied yet. Check your connection and try again, or explicitly choose the complete-link backup.",
+  shortError:"The short link could not be created right now. Nothing has been sent or copied yet. Try again in a few minutes, or explicitly choose the complete-link backup.",
   shortBadSlug:"That name will not work for a short link: use only letters, numbers and hyphens, with no accents or spaces, 3 to 80 characters. For example: Wedding-Invitation-Olivia-and-Ethan.",
-  shortStale:"⚠ You changed invitation data after creating your short link, so that earlier link points to the previous version: do not send it. Create an updated short link with a new name, for example “{suggestion}”. In the meantime, the WhatsApp message and the copy button will use the complete long link with the new data, so old data is never sent.",
-  shortStaleToast:"Copied with the complete long link and the new data: your earlier short link is outdated, create an updated one above.",
+  shortStale:"⚠ You changed invitation data after creating your short link, so that earlier link points to the previous version: do not send it. When you tap send or copy, the editor will automatically create the updated link; because the earlier name is already taken by the old version, it will offer “{suggestion}” for one-tap acceptance. The huge link will not be used unless the service fails and you choose the backup.",
+  shortStaleToast:"Copied with the complete backup link and the new data.",
   shortLongTitle:"Complete long link (backup)",
   shortLongHint:"This is the huge link with all the data inside it. You only need it if you could not create the short link, or as a backup: it also opens the complete invitation.",
   shortLongCopy:"Copy complete long link",
   expLinkShortT:"Kromatikz short link",
   expLinkShortP:"Ready: this button copies your pretty named short link, and the WhatsApp message carries it too, instead of the huge link. Your guest opens the complete invitation with one tap on phone or PC. The personal photo and MP3 don't fit in a link: there the frame shows the predefined background and the instrumental track plays; your photo and file travel in the permanent HTML.",
   expLinkShortB:"Copy short link",
-  expLinkStaleP:"⚠ Your earlier short link is outdated because you changed invitation data: do not send it. Create an updated short link with a new name above. In the meantime, this button copies the complete long link with the new data.",
-  expWaShortP:"Ready-to-paste text for WhatsApp: it carries your pretty named Kromatikz short link instead of the huge link.",
-  expWaStaleP:"⚠ Your earlier short link is outdated because you changed data: this message will carry the complete long link with the new data until you create an updated short link above.",
-  viewerLabel:"Your published viewer (ready to use)", viewerReady:"Kromatikz viewer ready ✓ · tap to view or change the address", viewerAddrLabel:"Viewer address", linkReady:"✓ Kromatikz short link ready: the WhatsApp message and the copy button now use the named short link instead of the huge one.", viewerHint:"It comes preloaded with your published viewer and is used for the complete long backup link. Your Kromatikz short link always opens that published viewer. You can replace this address with your own viewer's, or clear it if you prefer to send only the permanent HTML; your choice stays saved in this browser.", viewerLabelPending:"Your published Kromatikz viewer", viewerPending:"Kromatikz viewer · tap to paste the published address", viewerHintPending:"With no valid address here there is no complete long backup link, but your Kromatikz short link above still works: it opens your published viewer. Paste a valid address here if you also want the long link; your choice stays saved in this browser. The permanent HTML works with no viewer and can be attached via WhatsApp or email.", exportNotePending:"Your Kromatikz short link opens the complete invitation in your published viewer, easily on phone and PC. The permanent HTML remains the no-hosting backup you attach via WhatsApp or email and never expires, together with the JPG, PDF, MP4, .ics and the WhatsApp message. Each exported HTML file is individual.", expLinkPPending:"Create your named Kromatikz short link above and this button will copy that short link instead of the huge one. The complete long backup link needs a valid viewer address in the section below. The personal photo and MP3 don't fit in a link: there the frame shows the template's predefined background and the instrumental track plays; your photo and file travel in the permanent HTML.", linkPreview:"Complete long link for this invitation", linkPending:"Without a valid viewer address there is no complete long link: create your Kromatikz short link above, download the permanent HTML, or paste a valid address in the viewer section…", copied:"Copied ✓", downloaded:"Downloaded ✓", videoDone:"Video ready with sound ✓", videoDoneSilent:"Video ready ✓ (no music: you chose “No music”)", videoDoneNoAudio:"Video ready, but WITHOUT sound: this browser could not capture the audio. Try Chrome.", videoFail:"This browser can't record video; try Chrome.",
+  expLinkStaleP:"⚠ Your earlier short link is outdated because you changed invitation data: do not send it. When you tap copy, the editor will automatically create an updated one and offer a new name if the earlier one is taken; it will not copy the huge link unless the service fails and you choose the complete backup.",
+  expWaShortP:"Ready: WhatsApp will open with your pretty named Kromatikz short link instead of the huge link. You can also copy the message with that same short link.",
+  expWaStaleP:"⚠ Your earlier short link is outdated because you changed data: when you tap send or copy, the editor will automatically create an updated one and offer a new name if the earlier one is taken. It will not carry the huge link unless the service fails and you choose the complete backup.",
+  viewerLabel:"Your published viewer (ready to use)", viewerReady:"Kromatikz viewer ready ✓ · tap to view or change the address", viewerAddrLabel:"Viewer address", linkReady:"✓ Kromatikz short link ready: the WhatsApp message and the copy button now use the named short link instead of the huge one.", viewerHint:"It comes preloaded with your published viewer and is used for the complete long backup link. Your Kromatikz short link always opens that published viewer. You can replace this address with your own viewer's, or clear it if you prefer to send only the permanent HTML; your choice stays saved in this browser.", viewerLabelPending:"Your published Kromatikz viewer", viewerPending:"Kromatikz viewer · tap to paste the published address", viewerHintPending:"With no valid address here there is no complete long backup link, but your Kromatikz short link above still works: it opens your published viewer. Paste a valid address here if you also want the long link; your choice stays saved in this browser. The permanent HTML works with no viewer and can be attached via WhatsApp or email.", exportNotePending:"Your Kromatikz short link opens the complete invitation in your published viewer, easily on phone and PC. The permanent HTML remains the no-hosting backup you attach via WhatsApp or email and never expires, together with the JPG, PDF, MP4, .ics and the WhatsApp message. Each exported HTML file is individual.", expLinkPPending:"Tap copy and the editor automatically creates your Kromatikz short link with the name above before copying it. The complete backup link needs a valid viewer address in the section below. The personal photo and MP3 do not fit in a link: there the frame shows the predefined background and the instrumental track plays; your photo and file travel in the permanent HTML.", linkPreview:"Complete long link for this invitation", linkPending:"Without a valid viewer address there is no complete long link: create your Kromatikz short link above, download the permanent HTML, or paste a valid address in the viewer section…", copied:"Copied ✓", downloaded:"Downloaded ✓", videoDone:"Video ready with sound ✓", videoDoneSilent:"Video ready ✓ (no music: you chose “No music”)", videoDoneNoAudio:"Video ready, but WITHOUT sound: this browser could not capture the audio. Try Chrome.", videoFail:"This browser can't record video; try Chrome.",
   exportError:"Export failed in this browser. Try an up-to-date Chrome or Safari.", copyFail:"Couldn't copy automatically; select the text and copy it manually.",
   imgWarn:"Downloaded, but the background couldn't be embedded; export again or try an up-to-date Chrome.",
   fontWarn:"Heads up: the chosen lettering did not load in time, so the file may show a fallback font. Wait a few seconds and export again.",
@@ -5347,10 +5377,20 @@ function buildExports(){
   EXPORTS.forEach(function(e){
     var div=document.createElement("div"); div.className="exp"; div.dataset.exp=e.id;
     div.innerHTML='<div class="ic">'+e.icon+'</div><div><b>'+esc(t("exp"+cap(e.id)+"T"))+'</b><p>'+esc(t("exp"+cap(e.id)+"P"))+'</p></div>';
-    var b=document.createElement("button"); b.type="button"; b.className="btn"+(e.id==="html"?" solid":"");
+    var actions=document.createElement("div"); actions.className="expactions";
+    var b=document.createElement("button"); b.type="button";
+    b.className="btn"+((e.id==="html"||e.id==="wa")?" solid":"");
     b.textContent=t("exp"+cap(e.id)+"B"); b.id="expBtn-"+e.id;
     b.addEventListener("click",function(){ runExport(e.id,b); });
-    div.appendChild(b); list.appendChild(div);
+    actions.appendChild(b);
+    if(e.id==="wa"){
+      var copyBtn=document.createElement("button"); copyBtn.type="button";
+      copyBtn.className="btn"; copyBtn.id="expBtn-waCopy";
+      copyBtn.textContent=t("expWaCopyB");
+      copyBtn.addEventListener("click",function(){ runExport("waCopy",copyBtn); });
+      actions.appendChild(copyBtn);
+    }
+    div.appendChild(actions); list.appendChild(div);
   });
   if(typeof updateLinkPreview==="function") updateLinkPreview();
 }
@@ -5448,9 +5488,11 @@ function fullLink(){
    DEFAULT_VIEWER_URL. The same name can never be reused with
    different data (the service answers 409 taken), so when the
    invitation changes after creating a short link, the old link is
-   marked outdated, sharing falls back to the complete long link
-   with the new data (never old data silently), and a new name
-   with a number (…-2) is suggested. The created short link is
+   marked outdated and a new name with a number (…-2) is suggested.
+   Sending via WhatsApp, copying the message and copying the main
+   link all create/update this short link automatically first; the
+   huge complete link is used only when the service fails and the
+   host explicitly chooses that backup. The created short link is
    kept per theme in the autosave draft, with the exact encoded
    invitation it was created for, so staleness is detected
    exactly. The huge complete link stays available below as a
@@ -5459,7 +5501,9 @@ var SHORT_BASE="https://kromatikz.kromatikz.workers.dev/";
 var SHORT_API=SHORT_BASE+"api/crear";
 var shortSlugValue="", shortCustom=false, shortCreatedUrl="",
     shortCreatedSlug="", shortFingerprint="", shortStatusKind="idle",
-    shortSuggestion="", shortCreating=false;
+    shortSuggestion="", shortCreating=false, shortCreatePromise=null,
+    shortCreateToken=0, pendingShareAction=null,
+    readyWhatsAppFingerprint="";
 var SHORT_THEME={
   wedding:{es:"Boda",en:"Wedding"}, quince:{es:"XV-Anos",en:"Quinceanera"},
   baptism:{es:"Bautizo",en:"Baptism"}, babyshower:{es:"Baby-Shower",en:"Baby-Shower"},
@@ -5524,9 +5568,6 @@ function shortFresh(){
 function shortStale(){
   return !!shortCreatedUrl&&!shortFresh();
 }
-function shareLink(){
-  return shortFresh()?shortCreatedUrl:fullLink();
-}
 function snapshotShort(){
   return {slug:shortSlugValue,url:shortCreatedUrl,
     createdSlug:shortCreatedSlug,fingerprint:shortFingerprint,
@@ -5546,6 +5587,16 @@ function loadShort(raw){
     ?raw.fingerprint.slice(0,30000):"";
   if(shortCreatedUrl&&!shortFingerprint){ shortCreatedUrl=""; shortCreatedSlug=""; }
   shortStatusKind="idle"; shortSuggestion=""; shortCreating=false;
+  shortCreatePromise=null; shortCreateToken++;
+  readyWhatsAppFingerprint="";
+  if(typeof clearPendingShareAction==="function") clearPendingShareAction();
+}
+function shortSuggestionButtonLabel(){
+  var type=pendingShareAction&&pendingShareAction.type;
+  var key=type==="wa"?"shortUseSuggestionSend"
+    :type==="waCopy"?"shortUseSuggestionCopyMsg"
+    :type==="link"?"shortUseSuggestionCopyLink":"shortUseSuggestion";
+  return t(key).split("{suggestion}").join(shortSuggestion);
 }
 function refreshShortUI(){
   var input=document.getElementById("shortSlug");
@@ -5556,11 +5607,12 @@ function refreshShortUI(){
   } else if(document.activeElement!==input&&input.value!==shortSlugValue){
     input.value=shortSlugValue;
   }
+  input.disabled=shortCreating;
   var slug=sanitizeSlug(shortSlugValue), fresh=shortFresh(), stale=shortStale();
   var preview=document.getElementById("shortPreview");
   if(preview) preview.textContent=slug?SHORT_BASE+slug:"";
   var autoBtn=document.getElementById("shortAutoBtn");
-  if(autoBtn) autoBtn.hidden=!shortCustom;
+  if(autoBtn){ autoBtn.hidden=!shortCustom; autoBtn.disabled=shortCreating; }
   var btn=document.getElementById("shortCreateBtn");
   if(btn){
     btn.disabled=shortCreating||(fresh&&slug===shortCreatedSlug);
@@ -5576,99 +5628,298 @@ function refreshShortUI(){
   } else if(shortStatusKind==="taken"){
     html='<div class="shortmsg warn"><p>'
       +esc(t("shortTaken").split("{suggestion}").join(shortSuggestion))
-      +'</p><button type="button" class="btn" id="shortUseBtn">'
-      +esc(t("shortUseSuggestion").split("{suggestion}").join(shortSuggestion))
+      +'</p><button type="button" class="btn solid" id="shortUseBtn">'
+      +esc(shortSuggestionButtonLabel())
       +"</button></div>";
-  } else if(shortStatusKind==="offline"||shortStatusKind==="error"
-            ||shortStatusKind==="badslug"){
+  } else if(shortStatusKind==="offline"||shortStatusKind==="error"){
     html='<div class="shortmsg err"><p>'
-      +esc(t(shortStatusKind==="offline"?"shortOffline"
-              :shortStatusKind==="badslug"?"shortBadSlug":"shortError"))
-      +"</p></div>";
+      +esc(t(shortStatusKind==="offline"?"shortOffline":"shortError"))
+      +"</p>";
+    if(pendingShareAction){
+      var ready=viewerValid(), type=pendingShareAction.type;
+      if(type==="wa"){
+        html+='<button type="button" class="btn solid" data-short-backup="'
+          +(ready?"send":"fileSend")+'">'
+          +esc(t(ready?"shortBackupSend":"shortBackupFileSend"))+"</button>"
+          +'<button type="button" class="btn" data-short-backup="'
+          +(ready?"copyMsg":"fileCopy")+'">'
+          +esc(t(ready?"shortBackupCopyMsg":"shortBackupFileCopy"))+"</button>";
+      } else if(type==="waCopy"){
+        html+='<button type="button" class="btn solid" data-short-backup="'
+          +(ready?"copyMsg":"fileCopy")+'">'
+          +esc(t(ready?"shortBackupCopyMsg":"shortBackupFileCopy"))+"</button>";
+      } else if(type==="link"&&ready){
+        html+='<button type="button" class="btn solid" data-short-backup="copyLink">'
+          +esc(t("shortBackupCopyLink"))+"</button>";
+      }
+    }
+    html+="</div>";
+  } else if(shortStatusKind==="badslug"){
+    html='<div class="shortmsg err"><p>'+esc(t("shortBadSlug"))+"</p></div>";
   } else if(stale){
-    var suggestion=nextShortSlug(shortCreatedSlug||slug);
+    shortSuggestion=nextShortSlug(shortCreatedSlug||slug);
     html='<div class="shortmsg warn"><p>'
-      +esc(t("shortStale").split("{suggestion}").join(suggestion))
+      +esc(t("shortStale").split("{suggestion}").join(shortSuggestion))
       +'</p><span class="shorturl">'+esc(shortCreatedUrl)+"</span>"
-      +'<button type="button" class="btn" id="shortUseBtn">'
-      +esc(t("shortUseSuggestion").split("{suggestion}").join(suggestion))
+      +'<button type="button" class="btn solid" id="shortUseBtn">'
+      +esc(shortSuggestionButtonLabel())
       +"</button></div>";
-    shortSuggestion=suggestion;
   } else if(fresh){
     html='<div class="shortmsg"><p>'+esc(t("shortCreatedMsg"))+"</p>"
       +'<a class="shorturl" href="'+esc(shortCreatedUrl)
-      +'" target="_blank" rel="noopener">'+esc(shortCreatedUrl)+"</a>"
-      +'<button type="button" class="btn" id="shortCopyBtn">'
+      +'" target="_blank" rel="noopener">'+esc(shortCreatedUrl)+"</a>";
+    if(readyWhatsAppFingerprint&&readyWhatsAppFingerprint===encodeState()){
+      html+='<button type="button" class="btn solid" id="shortOpenWhatsAppBtn">'
+        +esc(t("shortOpenWhatsApp"))+"</button>";
+    }
+    html+='<button type="button" class="btn" id="shortCopyBtn">'
       +esc(t("shortCopy"))+"</button></div>";
   }
   box.innerHTML=html;
   var useBtn=document.getElementById("shortUseBtn");
   if(useBtn) useBtn.addEventListener("click",function(){
-    shortSlugValue=shortSuggestion; shortCustom=true;
+    var suggestion=shortSuggestion;
+    var pending=pendingShareAction;
+    shortSlugValue=suggestion; shortCustom=true;
     shortStatusKind="idle";
     var inp=document.getElementById("shortSlug");
     if(inp) inp.value=shortSlugValue;
-    refreshShortUI(); scheduleAutosave();
-    var createBtn=document.getElementById("shortCreateBtn");
-    if(createBtn) createBtn.focus();
+    scheduleAutosave();
+    if(pending){
+      startShareAction(pending.type,{slugOverride:suggestion});
+    } else {
+      refreshShortUI();
+      var createBtn=document.getElementById("shortCreateBtn");
+      if(createBtn) createBtn.focus();
+    }
+  });
+  box.querySelectorAll("[data-short-backup]").forEach(function(backupBtn){
+    backupBtn.addEventListener("click",function(){
+      performExplicitBackup(backupBtn.dataset.shortBackup);
+    });
+  });
+  var openBtn=document.getElementById("shortOpenWhatsAppBtn");
+  if(openBtn) openBtn.addEventListener("click",function(){
+    readyWhatsAppFingerprint="";
+    if(shortFresh()) performShareAction("wa",shortCreatedUrl,null,false);
   });
   var copyBtn=document.getElementById("shortCopyBtn");
   if(copyBtn) copyBtn.addEventListener("click",function(){
-    if(shortFresh()) copyText(shortCreatedUrl);
+    if(shortFresh()) copyText(shortCreatedUrl,t("shortCopied"));
   });
 }
-function createShortLink(){
-  if(shortCreating) return;
-  if(!validDateTime(state.date,state.time)){ toast(t("needDate")); return; }
-  var slug=sanitizeSlug(shortSlugValue);
-  shortSlugValue=slug; shortCustom=true;
+function createShortLink(options){
+  options=options||{};
+  if(shortCreating&&shortCreatePromise) return shortCreatePromise;
+  if(!validDateTime(state.date,state.time)){
+    toast(t("needDate"));
+    return Promise.resolve({ok:false,kind:"date"});
+  }
+  var slug=sanitizeSlug(options.slugOverride
+    ||(!shortCustom?autoShortSlug():shortSlugValue));
+  shortSlugValue=slug;
+  if(options.slugOverride) shortCustom=true;
   var input=document.getElementById("shortSlug");
   if(input) input.value=slug;
-  if(slug.length<3){ shortStatusKind="badslug"; refreshShortUI(); return; }
+  if(slug.length<3){
+    shortStatusKind="badslug"; updateLinkPreview(); scheduleAutosave();
+    return Promise.resolve({ok:false,kind:"badslug",slug:slug});
+  }
   if(shortFresh()&&slug===shortCreatedSlug){
-    shortStatusKind="idle"; refreshShortUI(); return;
+    shortStatusKind="idle"; updateLinkPreview();
+    return Promise.resolve({ok:true,kind:"existing",slug:slug,url:shortCreatedUrl});
+  }
+  if(shortStale()&&slug===shortCreatedSlug){
+    /* This exact name already points at the earlier version, so it
+       is known to be occupied: offer …-2 immediately instead of
+       sending or copying anything with the old or huge link. */
+    shortSuggestion=nextShortSlug(slug);
+    shortStatusKind="taken"; updateLinkPreview(); scheduleAutosave();
+    return Promise.resolve({ok:false,kind:"taken",slug:slug,
+      suggestion:shortSuggestion});
   }
   var fingerprint=encodeState();
   var destination=DEFAULT_VIEWER_URL+"#d="+fingerprint;
-  shortCreating=true; shortStatusKind="creating"; refreshShortUI();
-  function fail(kind){
-    shortCreating=false; shortStatusKind=kind; refreshShortUI();
-    scheduleAutosave();
-  }
-  if(typeof fetch!=="function"||navigator.onLine===false){
-    fail("offline"); return;
-  }
-  var controller=(typeof AbortController==="function")?new AbortController():null;
-  var timer=controller?setTimeout(function(){ controller.abort(); },15000):null;
-  fetch(SHORT_API,{method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({slug:slug,url:destination}),
-    signal:controller?controller.signal:undefined
-  }).then(function(r){
-    return r.json().catch(function(){ return {}; }).then(function(data){
-      return {status:r.status,ok:r.ok,data:data||{}};
-    });
-  }).then(function(res){
-    if(timer) clearTimeout(timer);
-    if(res.ok&&res.data.ok){
-      shortCreatedUrl=(typeof res.data.short==="string"
-        &&res.data.short.indexOf(SHORT_BASE)===0)
-        ?res.data.short:SHORT_BASE+slug;
-      shortCreatedSlug=slug; shortFingerprint=fingerprint;
-      shortCreating=false; shortStatusKind="idle";
-      refreshShortUI(); scheduleAutosave();
-      toast(t("shortCreatedToast"));
-    } else if(res.status===409||res.data.error==="taken"){
-      shortSuggestion=nextShortSlug(slug); fail("taken");
-    } else if(res.data.error==="bad_slug"){
-      fail("badslug");
-    } else {
-      fail("error");
+  var token=++shortCreateToken;
+  shortCreating=true; shortStatusKind="creating"; updateLinkPreview();
+  shortCreatePromise=new Promise(function(resolve){
+    function cancelled(){
+      resolve({ok:false,kind:"cancelled",slug:slug});
     }
-  }).catch(function(){
-    if(timer) clearTimeout(timer);
-    fail("offline");
+    function fail(kind){
+      if(token!==shortCreateToken){ cancelled(); return; }
+      shortCreating=false; shortCreatePromise=null; shortStatusKind=kind;
+      updateLinkPreview(); scheduleAutosave();
+      resolve({ok:false,kind:kind,slug:slug,suggestion:shortSuggestion});
+    }
+    if(typeof fetch!=="function"||navigator.onLine===false){
+      fail("offline"); return;
+    }
+    var controller=(typeof AbortController==="function")?new AbortController():null;
+    var timer=controller?setTimeout(function(){ controller.abort(); },15000):null;
+    fetch(SHORT_API,{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({slug:slug,url:destination}),
+      signal:controller?controller.signal:undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        return {status:r.status,ok:r.ok,data:data||{}};
+      });
+    }).then(function(res){
+      if(timer) clearTimeout(timer);
+      if(token!==shortCreateToken){ cancelled(); return; }
+      if(res.ok&&res.data.ok){
+        shortCreatedUrl=(typeof res.data.short==="string"
+          &&res.data.short.indexOf(SHORT_BASE)===0)
+          ?res.data.short:SHORT_BASE+slug;
+        shortCreatedSlug=slug; shortFingerprint=fingerprint;
+        shortCreating=false; shortCreatePromise=null;
+        shortStatusKind="idle";
+        updateLinkPreview(); scheduleAutosave();
+        if(!options.quietSuccess) toast(t("shortCreatedToast"));
+        resolve({ok:true,kind:"created",slug:slug,url:shortCreatedUrl});
+      } else if(res.status===409||res.data.error==="taken"){
+        shortSuggestion=nextShortSlug(slug); fail("taken");
+      } else if(res.data.error==="bad_slug"){
+        fail("badslug");
+      } else {
+        fail("error");
+      }
+    }).catch(function(){
+      if(timer) clearTimeout(timer);
+      fail("offline");
+    });
   });
+  return shortCreatePromise;
+}
+function whatsappMessage(link){
+  if(!link) return fill(t("waMsgFile"));
+  return fill(t("waMsg")).replace("[pega tu enlace]",link)
+    .replace("[paste your link]",link);
+}
+function whatsappShareUrl(msg){
+  return "https://api.whatsapp.com/send?text="+encodeURIComponent(msg);
+}
+function closePendingPopup(){
+  if(pendingShareAction&&pendingShareAction.popup
+     &&!pendingShareAction.popup.closed){
+    try{ pendingShareAction.popup.close(); }catch(e){}
+  }
+  if(pendingShareAction) pendingShareAction.popup=null;
+}
+function clearPendingShareAction(){
+  closePendingPopup();
+  pendingShareAction=null;
+}
+function performShareAction(type,link,popup,explicitBackup){
+  if(type==="link"){
+    if(!link){ toast(t("linkPending")); return false; }
+    copyText(link,explicitBackup?t("shortBackupCopied"):t("shortCopied"));
+    return true;
+  }
+  var msg=whatsappMessage(link);
+  if(type==="waCopy"){
+    copyText(msg,explicitBackup?t("shortBackupCopied"):undefined);
+    return true;
+  }
+  var url=whatsappShareUrl(msg), opened=null;
+  if(popup&&!popup.closed){
+    try{ popup.location.assign(url); opened=popup; }catch(e){ opened=null; }
+  }
+  if(!opened){
+    try{ opened=window.open(url,"_blank","noopener"); }catch(e){ opened=null; }
+  }
+  if(opened){
+    readyWhatsAppFingerprint="";
+    if(shortFresh()) refreshShortUI();
+    return true;
+  }
+  if(link&&link===shortCreatedUrl&&shortFresh()){
+    readyWhatsAppFingerprint=encodeState();
+    refreshShortUI();
+    copyText(msg,t("shortWhatsAppBlocked"));
+  } else {
+    copyText(msg,t("copyFail"));
+  }
+  return false;
+}
+function performExplicitBackup(kind){
+  var link=viewerValid()?fullLink():"";
+  if(kind==="send") performShareAction("wa",link,null,true);
+  else if(kind==="copyMsg") performShareAction("waCopy",link,null,true);
+  else if(kind==="copyLink") performShareAction("link",link,null,true);
+  else if(kind==="fileSend") performShareAction("wa","",null,true);
+  else if(kind==="fileCopy") performShareAction("waCopy","",null,true);
+}
+function revealShortStatus(){
+  var box=document.getElementById("shortBox");
+  var reduce=window.matchMedia
+    &&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(box&&box.scrollIntoView){
+    box.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+  }
+  var target=document.getElementById("shortUseBtn")
+    ||document.querySelector("[data-short-backup]")
+    ||(shortStatusKind==="badslug"?document.getElementById("shortSlug"):null);
+  if(target){
+    setTimeout(function(){
+      try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+    },reduce?0:350);
+  }
+}
+function startShareAction(type,options){
+  options=options||{};
+  if(shortCreating) return;
+  if(!validDateTime(state.date,state.time)){ toast(t("needDate")); return; }
+  readyWhatsAppFingerprint="";
+  var slug=sanitizeSlug(options.slugOverride
+    ||(!shortCustom?autoShortSlug():shortSlugValue));
+  if(slug.length<3){
+    shortSlugValue=slug;
+    if(options.slugOverride) shortCustom=true;
+    shortStatusKind="badslug"; updateLinkPreview(); revealShortStatus();
+    return;
+  }
+  if(shortFresh()&&slug===shortCreatedSlug){
+    clearPendingShareAction();
+    shortStatusKind="idle"; updateLinkPreview();
+    performShareAction(type,shortCreatedUrl,null,false);
+    return;
+  }
+  var knownTaken=shortStale()&&slug===shortCreatedSlug;
+  var popup=null;
+  if(type==="wa"&&!knownTaken&&navigator.onLine!==false){
+    /* Open the tab inside the tap, then navigate it only after the
+       short link exists; this avoids popup blockers without ever
+       putting the huge link in the WhatsApp message. */
+    try{
+      popup=window.open("about:blank","_blank");
+      if(popup){
+        popup.opener=null;
+        try{ popup.document.title=t("shortCreating"); }catch(e){}
+      }
+    }catch(e){ popup=null; }
+  }
+  pendingShareAction={type:type,popup:popup};
+  createShortLink({slugOverride:options.slugOverride,quietSuccess:true})
+    .then(function(result){
+      if(!pendingShareAction||pendingShareAction.type!==type){
+        if(popup&&!popup.closed){ try{ popup.close(); }catch(e){} }
+        return;
+      }
+      if(result.ok&&shortFresh()){
+        var readyPopup=pendingShareAction.popup;
+        pendingShareAction=null;
+        performShareAction(type,shortCreatedUrl,readyPopup,false);
+        return;
+      }
+      closePendingPopup();
+      if(result.ok&&!shortFresh()){
+        shortStatusKind="idle"; updateLinkPreview();
+        toast(t("shortChangedDuring"));
+      }
+      revealShortStatus();
+    });
 }
 function updateLinkPreview(){
   var ready=viewerValid(), fresh=shortFresh(), stale=shortStale();
@@ -5676,11 +5927,27 @@ function updateLinkPreview(){
   if(el){ el.value=ready?fullLink():""; el.placeholder=t("linkPending"); }
   var longBtn=document.getElementById("longCopyBtn");
   if(longBtn){ longBtn.disabled=!ready; longBtn.style.opacity=ready?"1":".45"; }
+  var pendingType=pendingShareAction&&pendingShareAction.type;
   var btn=document.getElementById("expBtn-link");
   if(btn){
-    btn.disabled=!(fresh||ready);
-    btn.style.opacity=(fresh||ready)?"1":".45";
-    btn.textContent=t(fresh?"expLinkShortB":"expLinkB");
+    btn.disabled=shortCreating;
+    btn.style.opacity=shortCreating?".55":"1";
+    btn.textContent=shortCreating&&pendingType==="link"
+      ?t("shortCreating"):t("expLinkB");
+  }
+  var waBtn=document.getElementById("expBtn-wa");
+  if(waBtn){
+    waBtn.disabled=shortCreating;
+    waBtn.style.opacity=shortCreating?".55":"1";
+    waBtn.textContent=shortCreating&&pendingType==="wa"
+      ?t("shortCreating"):t("expWaB");
+  }
+  var waCopyBtn=document.getElementById("expBtn-waCopy");
+  if(waCopyBtn){
+    waCopyBtn.disabled=shortCreating;
+    waCopyBtn.style.opacity=shortCreating?".55":"1";
+    waCopyBtn.textContent=shortCreating&&pendingType==="waCopy"
+      ?t("shortCreating"):t("expWaCopyB");
   }
   var label=document.getElementById("viewerLabelEl");
   if(label) label.textContent=t(ready?"viewerLabel":"viewerLabelPending");
@@ -5691,7 +5958,7 @@ function updateLinkPreview(){
   var note=document.getElementById("exportNoteEl");
   if(note) note.textContent=t(ready?"exportNote":"exportNotePending");
   var linkTitle=document.querySelector('#exportList [data-exp="link"] b');
-  if(linkTitle) linkTitle.textContent=t(fresh?"expLinkShortT":"expLinkT");
+  if(linkTitle) linkTitle.textContent=t("expLinkT");
   var linkCard=document.querySelector('#exportList [data-exp="link"] p');
   if(linkCard) linkCard.textContent=t(fresh?"expLinkShortP"
     :stale?"expLinkStaleP":ready?"expLinkP":"expLinkPPending");
@@ -7185,26 +7452,13 @@ function runExport(id,btn){
     }).catch(function(){ toast(t("exportError")); })
       .then(function(){ btn.disabled=false; });
   }
-  else if(id==="link"){
-    /* Fresh short link wins; an outdated short link is never sent:
-       the complete long link with the new data is copied instead,
-       with a clear warning. */
-    if(shortFresh()){ copyText(shortCreatedUrl); return; }
-    if(!viewerValid()){ toast(t("linkPending")); return; }
-    copyText(fullLink(),shortStale()?t("shortStaleToast"):undefined);
-  }
-  else if(id==="wa"){
-    /* The message carries the fresh short link when there is one,
-       otherwise the complete long link as backup; with neither a
-       short link nor a valid viewer it tells the guest the
-       invitation travels attached as the permanent HTML file —
-       never a placeholder, never old data. */
-    var link=shareLink();
-    var msg=(shortFresh()||viewerValid())
-      ? fill(t("waMsg")).replace("[pega tu enlace]",link)
-          .replace("[paste your link]",link)
-      : fill(t("waMsgFile"));
-    copyText(msg,shortStale()&&viewerValid()?t("shortStaleToast"):undefined);
+  else if(id==="link"||id==="wa"||id==="waCopy"){
+    /* Create/update the named Kromatikz short link automatically
+       first, then copy it, copy the WhatsApp message or open
+       WhatsApp. The huge complete link is never used implicitly:
+       it is offered only as an explicit backup after a service or
+       connection failure, and an outdated short link is never sent. */
+    startShareAction(id);
   }
   else if(id==="jpg"){
     btn.disabled=true;
@@ -7616,6 +7870,7 @@ document.getElementById("viewerUrl").addEventListener("input",function(e){
   viewerUrl=e.target.value.trim(); updateLinkPreview(); scheduleAutosave();
 });
 document.getElementById("shortSlug").addEventListener("input",function(e){
+  if(!shortCreating) clearPendingShareAction();
   shortSlugValue=e.target.value; shortCustom=true;
   if(shortStatusKind==="taken"||shortStatusKind==="offline"
      ||shortStatusKind==="error"||shortStatusKind==="badslug")
@@ -7623,12 +7878,17 @@ document.getElementById("shortSlug").addEventListener("input",function(e){
   refreshShortUI(); scheduleAutosave();
 });
 document.getElementById("shortSlug").addEventListener("blur",function(e){
+  if(!shortCreating&&!e.target.value.trim()) clearPendingShareAction();
   if(!e.target.value.trim()){ shortCustom=false; shortSlugValue=""; }
   else shortSlugValue=sanitizeSlug(e.target.value);
   refreshShortUI(); scheduleAutosave();
 });
-document.getElementById("shortCreateBtn").addEventListener("click",createShortLink);
+document.getElementById("shortCreateBtn").addEventListener("click",function(){
+  if(pendingShareAction) startShareAction(pendingShareAction.type);
+  else createShortLink();
+});
 document.getElementById("shortAutoBtn").addEventListener("click",function(){
+  clearPendingShareAction();
   shortCustom=false; shortStatusKind="idle";
   refreshShortUI(); scheduleAutosave();
 });
