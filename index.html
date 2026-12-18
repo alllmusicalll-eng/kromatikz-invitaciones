@@ -1392,6 +1392,7 @@ legend{font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;pad
 .shortmsg .shorturl{display:block;margin:6px 0 10px;font-weight:600;color:var(--accent);
   word-break:break-all;text-decoration:none}
 .shortmsg .btn{padding:9px 16px;min-height:42px;margin:2px 6px 2px 0}
+.shortmsg a.btn{display:inline-flex;align-items:center;text-decoration:none;vertical-align:middle}
 .longbox{margin-top:14px}
 .longbox textarea{width:100%;background:var(--field);border:1px solid var(--line);
   border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.5;word-break:break-all}
@@ -2420,6 +2421,8 @@ es:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   shortBackupCopied:"Copiado con el enlace completo de respaldo",
   shortChangedDuring:"Cambiaste datos mientras se creaba el enlace corto, así que no se envió la versión anterior. Toca enviar o copiar otra vez para crear el enlace actualizado.",
   shortOffline:"No se pudo crear el enlace corto: parece que no hay internet o el servicio Kromatikz no respondió. No se envió ni se copió nada todavía. Revisa tu conexión y vuelve a intentarlo, o elige explícitamente el respaldo con el enlace completo.",
+  shortMuse:"Estás en la vista de Muse, que bloquea el servicio de enlaces cortos. No se envió ni se copió nada todavía. Abre el editor en tu enlace Kromatikz de GitHub o el archivo 02 para crear el enlace corto.",
+  shortMuseBtn:"Abrir el editor en GitHub",
   shortError:"No se pudo crear el enlace corto en este momento. No se envió ni se copió nada todavía. Vuelve a intentarlo en unos minutos, o elige explícitamente el respaldo con el enlace completo.",
   shortBadSlug:"Ese nombre no sirve para un enlace corto: usa solo letras, números y guiones, sin acentos ni espacios, de 3 a 80 caracteres. Por ejemplo: Invitacion-Boda-Santiago-y-Maria.",
   shortStale:"⚠ Cambiaste datos de la invitación después de crear tu enlace corto, así que ese enlace anterior apunta a la versión anterior: no lo envíes. Al tocar enviar o copiar, el editor creará automáticamente el enlace actualizado; como el nombre anterior ya está ocupado por la versión vieja, te ofrecerá «{suggestion}» para aceptarlo con un toque. No se usará el enlace enorme salvo que el servicio falle y elijas el respaldo.",
@@ -2546,6 +2549,8 @@ en:{ brandTitle:"Kromatikz Elegant Invitations", brandSub:"Bilingual Editor EN/E
   shortBackupCopied:"Copied with the complete backup link",
   shortChangedDuring:"You changed data while the short link was being created, so the earlier version was not sent. Tap send or copy again to create the updated link.",
   shortOffline:"The short link could not be created: there seems to be no internet connection, or the Kromatikz service did not respond. Nothing has been sent or copied yet. Check your connection and try again, or explicitly choose the complete-link backup.",
+  shortMuse:"You're in the Muse preview, which blocks the short-link service. Nothing has been sent or copied yet. Open the editor at your Kromatikz GitHub link or in file 02 to create the short link.",
+  shortMuseBtn:"Open the editor on GitHub",
   shortError:"The short link could not be created right now. Nothing has been sent or copied yet. Try again in a few minutes, or explicitly choose the complete-link backup.",
   shortBadSlug:"That name will not work for a short link: use only letters, numbers and hyphens, with no accents or spaces, 3 to 80 characters. For example: Wedding-Invitation-Olivia-and-Ethan.",
   shortStale:"⚠ You changed invitation data after creating your short link, so that earlier link points to the previous version: do not send it. When you tap send or copy, the editor will automatically create the updated link; because the earlier name is already taken by the old version, it will offer “{suggestion}” for one-tap acceptance. The huge link will not be used unless the service fails and you choose the backup.",
@@ -5499,6 +5504,28 @@ function fullLink(){
    secondary backup, and the permanent HTML is unchanged. */
 var SHORT_BASE="https://kromatikz.kromatikz.workers.dev/";
 var SHORT_API=SHORT_BASE+"api/crear";
+/* Inside the Muse panel (muse.ai) the editor runs in a frame whose
+   own host is not muse.ai, and that panel blocks the request to the
+   short-link service, so a failed creation there is not a connection
+   problem: detect the panel via the frame's ancestors/referrer and
+   explain that instead of claiming there is no internet. */
+function inMusePanel(){
+  var hosts=[];
+  try{ if(location.hostname) hosts.push(location.hostname); }catch(e){}
+  try{
+    if(document.referrer) hosts.push(new URL(document.referrer).hostname);
+  }catch(e){}
+  try{
+    var ancestors=location.ancestorOrigins;
+    if(ancestors) for(var i=0;i<ancestors.length;i++){
+      try{ hosts.push(new URL(ancestors[i]).hostname); }catch(e){}
+    }
+  }catch(e){}
+  return hosts.some(function(h){
+    h=String(h||"").toLowerCase();
+    return h==="muse.ai"||h.slice(-8)===".muse.ai";
+  });
+}
 var shortSlugValue="", shortCustom=false, shortCreatedUrl="",
     shortCreatedSlug="", shortFingerprint="", shortStatusKind="idle",
     shortSuggestion="", shortCreating=false, shortCreatePromise=null,
@@ -5632,9 +5659,15 @@ function refreshShortUI(){
       +esc(shortSuggestionButtonLabel())
       +"</button></div>";
   } else if(shortStatusKind==="offline"||shortStatusKind==="error"){
+    var inMuse=shortStatusKind==="offline"&&inMusePanel();
     html='<div class="shortmsg err"><p>'
-      +esc(t(shortStatusKind==="offline"?"shortOffline":"shortError"))
+      +esc(t(inMuse?"shortMuse"
+        :shortStatusKind==="offline"?"shortOffline":"shortError"))
       +"</p>";
+    if(inMuse){
+      html+='<a class="btn solid" href="'+esc(DEFAULT_VIEWER_URL)
+        +'" target="_blank" rel="noopener">'+esc(t("shortMuseBtn"))+"</a>";
+    }
     if(pendingShareAction){
       var ready=viewerValid(), type=pendingShareAction.type;
       if(type==="wa"){
